@@ -1,12 +1,13 @@
 # Changelog
 
-## 1.1.0 (unreleased, in testing)
+## 1.1.0
 
-- Add external MIDI input with hardware or fixed velocity.
-- Control up to 16 targets with independent held notes and playing modes.
-- Add MIDI CC Learn, per-target ALL OFF and global PANIC ALL.
+- Play from touch and external MIDI together, with incoming or fixed velocity and independent or following octaves.
+- Layer up to 16 targets with individual HOLD/PLAY modes and release notes on their original channel after switching targets.
+- Release one target with ALL OFF or all targets with PANIC ALL.
+- Monitor physical key presses and actual Note On velocities on the updated keyboard and dedicated hardware screen.
+- Learn channel-specific MIDI CC controls for mode, release, target selection and panic.
 
-Testing in Mozaic and with physical MIDI hardware is pending.
 
 ## 1.0.0
 
