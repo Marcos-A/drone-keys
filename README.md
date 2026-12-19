@@ -4,7 +4,7 @@
 
 **A MIDI latch keyboard for Mozaic on iPhone and iPad**
 
-[**Download v1.0**](https://github.com/Marcos-A/dronekeys/releases/download/v1.0.0/DroneKeys-v1.txt) · [View script](DroneKeys-v1.txt) · [Controls](#controls) · [Changelog](CHANGELOG.md)
+[**Download v1.0**](https://github.com/Marcos-A/drone-keys/releases/download/v1.0.0/DroneKeys-v1.txt) · [View script](DroneKeys-v1.txt) · [Controls](#controls) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -77,4 +77,4 @@ Check the active count. A note may be held in another octave. Return to that oct
 
 ---
 
-[Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) · [Release notes](https://github.com/Marcos-A/dronekeys/releases/tag/v1.0.0) · [v1.1 testing branch](https://github.com/Marcos-A/dronekeys/tree/testing/v1.1)
+[Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) · [Release notes](https://github.com/Marcos-A/drone-keys/releases/tag/v1.0.0) · [v1.1 testing branch](https://github.com/Marcos-A/drone-keys/tree/testing/v1.1)
