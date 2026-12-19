@@ -1,15 +1,31 @@
 @Description
-DRONE KEYS v1.1 - Touchscreen + external MIDI keyboard
+DRONE KEYS v1.1 RC1 - Performance keyboard + hardware monitor
 
 MAIN: 12 chromatic pads; OCT - / +; HOLD or PLAY; ALL OFF (current target).
+Pad header: target, active count (target / all), last incoming pitch, IN/OUT velocity,
+PRESSED/RELEASED. OUT shows the actual Note On velocity emitted in response to
+the last incoming Note On; -- means no new Note On was sent (e.g. latch off,
+duplicate, shared note, or HW IN OFF). It is historical, not a velocity setting.
+Knob header: HW ON/OFF and IN VEL/FIX VEL modes.
+T Oct = independent touchscreen octave; F Oct = follows incoming note octave.
+White/purple: natural/sharp notes. Green: sounding. Yellow: hardware key down.
+Pad illumination still indicates sounding notes, not physical key state.
+SHIFT > HW MONITOR: read-only chromatic display of last hardware note octave,
+last pitch, velocity, total physically down notes. Yellow/lit = down, magenta = last released.
+Monitor observes notes on configured input channel, even when HW IN is OFF.
+Actual physical switches, octave button presses and hardware parameters cannot be
+displayed unless the device transmits corresponding MIDI messages.
 Knobs: octave, fixed velocity, target MIDI channel, current target mode.
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
-Settings: HW IN on/off, hardware/fixed velocity, PANIC ALL, MIDI CC Learn.
+Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL.
+CC SETUP opens a separate MIDI Learn and monitoring page.
+CC IN can be enabled independently of hardware note input.
 Set input channel and number of targets with the settings knobs.
 Learn: tap LEARN MODE / OFF / TARGET / PANIC, then move or press a MIDI CC control.
 MODE / OFF / PANIC respond to a rising threshold (64); TARGET maps 0-127 across target channels.
 Clear a mapping with its CLR pad. Unmapped CC messages are ignored.
-CC monitor shows the last incoming CC on the selected input channel.
+CC monitor shows incoming CCs on any channel. Each learned mapping remembers its channel.
+NO CC means no CC has arrived since loading; it does not mean note input is broken.
 
 Each target has its own held notes and HOLD/PLAY mode.
 Changing target or octave preserves active notes.
@@ -21,7 +37,9 @@ For separate instances: route each one to its own instrument, use target 1.
 For one controller and several instruments: set the desired number of targets;
 route this MIDI output to each synth and filter each synth to its own MIDI channel.
 Default input channel 1, target 1, four targets, C2, HOLD, hardware velocity.
-External notes retain their incoming pitch; the octave control affects touch pads only.
+External notes retain their incoming pitch. By default touch octave is independent.
+FOLLOW OCT moves the touch keyboard to the last accepted hardware note octave.
+It follows notes, not octave-button presses; held notes remain unchanged.
 @End
 
 @OnLoad
@@ -40,6 +58,14 @@ External notes retain their incoming pitch; the octave control affects touch pad
     dk11Init = YES
   endif
 
+  if Unassigned dk12Init
+    dkFollow = NO
+    dkCCOn = YES
+    // Upgrade existing mappings using their original input channel.
+    FillArray dkMapCh, dkInputCh, 4
+    dk12Init = YES
+  endif
+
   // Transient state: no silent/missing Note Ons after restoring a project.
   ResetNoteStates
   FillArray dkCount, 0, 16
@@ -53,14 +79,26 @@ External notes retain their incoming pitch; the octave control affects touch pad
   dkLastCC = -1
   dkLastVal = 0
   dkLastNote = -1
+  dkLastVel = 0
+  dkLastOut = -1
+  dkLastOct = -1
+  dkLastCCCh = -1
+  FillArray dkPhysDown, 0, 128
+  dkPhysCount = 0
   Call @Draw
 @End
 
 // Touch keyboard
 @OnPadDown
   dkPad = LastPad
-  if dkCfg
+  if dkCfg = 1
     Call @SettingsPad
+  elseif dkCfg = 2
+    Call @CCPad
+  elseif dkCfg = 3
+    if dkPad = 15
+      dkCfg = 1
+    endif
   else
     if dkPad < 12
       dkNote = (dkOct + 1) * 12 + dkPad
@@ -114,8 +152,18 @@ External notes retain their incoming pitch; the octave control affects touch pad
 // Incoming hardware MIDI. Only the configured input channel is accepted.
 @OnMidiNoteOn
   if MIDIChannel = dkInputCh
+    if dkPhysDown[MIDINote] = 0
+      dkPhysDown[MIDINote] = 1
+      dkPhysCount = dkPhysCount + 1
+    endif
     dkLastNote = MIDINote
+    dkLastVel = MIDIVelocity
+    dkLastOut = -1
+    dkLastOct = (RoundDown (MIDINote / 12)) - 1
     if dkHwOn
+      if dkFollow
+        dkOct = dkLastOct
+      endif
       dkNote = MIDINote
       if dkHwTarget[dkNote] = -1
         dkWorkCh = dkTarget
@@ -123,6 +171,13 @@ External notes retain their incoming pitch; the octave control affects touch pad
         dkWorkVel = dkVel
         if dkHwVel
           dkWorkVel = MIDIVelocity
+        endif
+        // Both existing note-on paths emit a new Note On only if the
+        // target/pitch state was previously off. Report actual emission,
+        // not an assumed output from the configured velocity.
+        dkReportState = GetNoteState dkWorkCh, dkWorkNote
+        if dkReportState = 0
+          dkLastOut = dkWorkVel
         endif
         if dkMode[dkTarget]
           // -2 means key is physically down in latch mode.
@@ -143,6 +198,10 @@ External notes retain their incoming pitch; the octave control affects touch pad
 @OnMidiNoteOff
   if MIDIChannel = dkInputCh
     dkNote = MIDINote
+    if dkPhysDown[dkNote]
+      dkPhysDown[dkNote] = 0
+      dkPhysCount = dkPhysCount - 1
+    endif
     if dkHwTarget[dkNote] >= 0
       dkWorkCh = dkHwTarget[dkNote]
       dkWorkNote = dkNote
@@ -262,7 +321,6 @@ External notes retain their incoming pitch; the octave control affects touch pad
     endif
     dkHwTarget[dkHr] = -1
   endfor
-  FillArray dkPrevCC, 0, 4
 @End
 
 @OnHostStop
@@ -272,7 +330,11 @@ External notes retain their incoming pitch; the octave control affects touch pad
 
 // Main and settings controls
 @OnShiftDown
-  dkCfg = NOT dkCfg
+  if dkCfg = 0
+    dkCfg = 1
+  else
+    dkCfg = 0
+  endif
   dkLearn = -1
   Call @Draw
 @End
@@ -286,7 +348,28 @@ External notes retain their incoming pitch; the octave control affects touch pad
   elseif dkPad = 1
     dkHwVel = NOT dkHwVel
   elseif dkPad = 2
+    dkFollow = NOT dkFollow
+    if dkFollow and dkHwOn and dkLastNote >= 0
+      dkOct = dkLastOct
+    endif
+  elseif dkPad = 3
+    dkCfg = 2
+  elseif dkPad = 7
+    dkCfg = 3
+  elseif dkPad = 12
+    Call @TargetOff
+  elseif dkPad = 13
     Call @PanicAll
+  elseif dkPad = 15
+    dkCfg = 0
+  endif
+@End
+
+@CCPad
+  if dkPad = 0
+    dkCCOn = NOT dkCCOn
+    FillArray dkPrevCC, 0, 4
+    dkLearn = -1
   elseif dkPad = 3
     dkLearn = -1
   elseif dkPad >= 4 and dkPad <= 7
@@ -296,10 +379,8 @@ External notes retain their incoming pitch; the octave control affects touch pad
     dkMap[dkClear] = -1
     dkPrevCC[dkClear] = 0
     dkLearn = -1
-  elseif dkPad = 14
-    Call @TargetOff
   elseif dkPad = 15
-    dkCfg = NO
+    dkCfg = 1
     dkLearn = -1
   endif
 @End
@@ -307,12 +388,18 @@ External notes retain their incoming pitch; the octave control affects touch pad
 @OnKnobChange
   dkKnob = LastKnob
   dkValue = GetKnobValue dkKnob
-  if dkCfg
+  if dkCfg = 1
     if dkKnob = 0
       dkNewInput = Round (TranslateScale dkValue, 0, 127, 0, 15)
       if dkNewInput <> dkInputCh
         Call @ReleaseHardware
         dkInputCh = dkNewInput
+        dkLastNote = -1
+        dkLastVel = 0
+        dkLastOut = -1
+        dkLastOct = -1
+        FillArray dkPhysDown, 0, 128
+        dkPhysCount = 0
       endif
     elseif dkKnob = 1
       dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
@@ -329,7 +416,7 @@ External notes retain their incoming pitch; the octave control affects touch pad
         dkTarget = dkMax - 1
       endif
     endif
-  else
+  elseif dkCfg = 0
     if dkKnob = 0
       dkOct = Round (TranslateScale dkValue, 0, 127, -1, 9)
     elseif dkKnob = 1
@@ -350,66 +437,105 @@ External notes retain their incoming pitch; the octave control affects touch pad
 
 // MIDI Learn. Mapped CCs are consumed, not forwarded.
 @OnMidiCC
-  if MIDIChannel = dkInputCh
-    dkCC = MIDIByte2
-    dkCV = MIDIByte3
-    dkLastCC = dkCC
-    dkLastVal = dkCV
-    if dkLearn >= 0
-      // Ensure one physical CC cannot invoke two actions.
-      for dkLearnI = 0 to 3
-        if dkMap[dkLearnI] = dkCC
-          dkMap[dkLearnI] = -1
-          dkPrevCC[dkLearnI] = 0
-        endif
-      endfor
-      dkMap[dkLearn] = dkCC
-      dkPrevCC[dkLearn] = dkCV
-      dkLearn = -1
-    elseif dkHwOn
-      if dkCC = dkMap[0]
-        if dkCV >= 64 and dkPrevCC[0] < 64
-          Call @ToggleMode
-        endif
-        dkPrevCC[0] = dkCV
-      elseif dkCC = dkMap[1]
-        if dkCV >= 64 and dkPrevCC[1] < 64
-          Call @TargetOff
-        endif
-        dkPrevCC[1] = dkCV
-      elseif dkCC = dkMap[2]
-        if dkMax > 1
-          dkTarget = Round (TranslateScale dkCV, 0, 127, 0, (dkMax - 1))
-        endif
-      elseif dkCC = dkMap[3]
-        if dkCV >= 64 and dkPrevCC[3] < 64
-          Call @PanicAll
-        endif
-        dkPrevCC[3] = dkCV
+  dkCC = MIDIByte2
+  dkCV = MIDIByte3
+  dkLastCC = dkCC
+  dkLastVal = dkCV
+  dkLastCCCh = MIDIChannel
+  if dkLearn >= 0
+    // One channel/CC pair can invoke only one action.
+    for dkLearnI = 0 to 3
+      if dkMap[dkLearnI] = dkCC and dkMapCh[dkLearnI] = MIDIChannel
+        dkMap[dkLearnI] = -1
+        dkPrevCC[dkLearnI] = 0
       endif
+    endfor
+    dkMap[dkLearn] = dkCC
+    dkMapCh[dkLearn] = MIDIChannel
+    dkPrevCC[dkLearn] = dkCV
+    dkLearn = -1
+  elseif dkCCOn
+    if dkCC = dkMap[0] and MIDIChannel = dkMapCh[0]
+      if dkCV >= 64 and dkPrevCC[0] < 64
+        Call @ToggleMode
+      endif
+      dkPrevCC[0] = dkCV
+    elseif dkCC = dkMap[1] and MIDIChannel = dkMapCh[1]
+      if dkCV >= 64 and dkPrevCC[1] < 64
+        Call @TargetOff
+      endif
+      dkPrevCC[1] = dkCV
+    elseif dkCC = dkMap[2] and MIDIChannel = dkMapCh[2]
+      if dkMax > 1
+        dkTarget = Round (TranslateScale dkCV, 0, 127, 0, (dkMax - 1))
+      endif
+    elseif dkCC = dkMap[3] and MIDIChannel = dkMapCh[3]
+      if dkCV >= 64 and dkPrevCC[3] < 64
+        Call @PanicAll
+      endif
+      dkPrevCC[3] = dkCV
     endif
-    Call @Draw
   endif
+  Call @Draw
 @End
 
 // UI
 @Draw
-  if dkCfg
+  if dkCfg = 1
     Call @DrawSettings
+  elseif dkCfg = 2
+    Call @DrawCC
+  elseif dkCfg = 3
+    Call @DrawMonitor
   else
     Call @DrawMain
   endif
 @End
 
 @DrawMain
-  LabelKnobs {SHIFT: settings}
-  LabelPads {T}, dkTarget+1, { | Active: }, dkCount[dkTarget], {/}, dkTotal
+  if dkHwOn
+    if dkHwVel
+      LabelKnobs {HW ON | IN VEL}
+    else
+      LabelKnobs {HW ON | FIX VEL}
+    endif
+  else
+    if dkHwVel
+      LabelKnobs {HW OFF | IN VEL}
+    else
+      LabelKnobs {HW OFF | FIX VEL}
+    endif
+  endif
+  // The pad header is much wider than the knob header in layout 2.
+  if dkLastNote >= 0
+    if dkPhysDown[dkLastNote]
+      if dkLastOut >= 0
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT }, dkLastOut, { PRESSED}
+      else
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT -- PRESSED}
+      endif
+    else
+      if dkLastOut >= 0
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT }, dkLastOut, { RELEASED}
+      else
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT -- RELEASED}
+      endif
+    endif
+  else
+    LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW --}
+  endif
   for dkDraw = 0 to 11
     dkDisplayNote = (dkOct + 1) * 12 + dkDraw
-    ColorPad dkDraw, 0
+    Call @BaseColor
     if dkDisplayNote <= 127
-      LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkOct
       dkLit = GetNoteState dkTarget, dkDisplayNote
+      LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkOct
+      if dkLit > 0
+        ColorPad dkDraw, 3
+      endif
+      if dkPhysDown[dkDisplayNote]
+        ColorPad dkDraw, 2
+      endif
       LatchPad dkDraw, (dkLit > 0)
     else
       LabelPad dkDraw, {--}
@@ -418,7 +544,7 @@ External notes retain their incoming pitch; the octave control affects touch pad
   endfor
   ColorPad 12, 4
   ColorPad 13, 4
-  ColorPad 14, 3
+  ColorPad 14, 4
   ColorPad 15, 1
   LatchPad 12, NO
   LatchPad 13, NO
@@ -426,8 +552,12 @@ External notes retain their incoming pitch; the octave control affects touch pad
   LabelPad 12, {OCT -}
   LabelPad 13, {OCT +}
   LabelPad 15, {ALL OFF}
-  LabelKnob 0, {Oct: }, dkOct
-  LabelKnob 1, {Vel: }, dkVel
+  if dkFollow
+    LabelKnob 0, {F Oct: }, dkOct
+  else
+    LabelKnob 0, {T Oct: }, dkOct
+  endif
+  LabelKnob 1, {Fix V: }, dkVel
   LabelKnob 2, {Target: }, dkTarget+1
   if dkMode[dkTarget]
     LabelPad 14, {HOLD}
@@ -449,13 +579,18 @@ External notes retain their incoming pitch; the octave control affects touch pad
   endif
 @End
 
-@DrawSettings
-  LabelKnobs {MIDI configuration}
-  LabelPads {SHIFT: keys | T}, dkTarget+1
+@ClearPads
   for dkDraw = 0 to 15
     LatchPad dkDraw, NO
     ColorPad dkDraw, 4
+    LabelPad dkDraw, { }
   endfor
+@End
+
+@DrawSettings
+  LabelKnobs {Settings}
+  LabelPads {SHIFT: play | T}, dkTarget+1
+  Call @ClearPads
   if dkHwOn
     LabelPad 0, {HW IN ON}
     LatchPad 0, YES
@@ -468,8 +603,58 @@ External notes retain their incoming pitch; the octave control affects touch pad
   else
     LabelPad 1, {FIXED VEL}
   endif
-  ColorPad 2, 1
-  LabelPad 2, {PANIC ALL}
+  if dkFollow
+    LabelPad 2, {FOLLOW OCT}
+    LatchPad 2, YES
+  else
+    LabelPad 2, {INDEP OCT}
+  endif
+  LabelPad 3, {CC SETUP}
+  ColorPad 3, 3
+  ColorPad 4, 0
+  ColorPad 5, 0
+  ColorPad 6, 0
+  if dkLastNote >= 0
+    LabelPad 4, {LAST }, (NoteName dkLastNote, NO), dkLastOct
+    LabelPad 5, {IN }, dkLastVel
+    LabelPad 6, {NOTE }, dkLastNote
+  else
+    LabelPad 4, {NO NOTE}
+    LabelPad 5, {IN --}
+    LabelPad 6, {NOTE --}
+  endif
+  LabelPad 7, {HW MONITOR}
+  ColorPad 7, 3
+  ColorPad 12, 1
+  LabelPad 12, {TARGET OFF}
+  ColorPad 13, 1
+  LabelPad 13, {PANIC ALL}
+  ColorPad 15, 3
+  LabelPad 15, {BACK}
+  LabelKnob 0, {In Ch: }, dkInputCh+1
+  LabelKnob 1, {Fix V: }, dkVel
+  LabelKnob 2, {Tgts: }, dkMax
+  LabelKnob 3, { }
+  SetKnobValue 0, (TranslateScale dkInputCh, 0, 15, 0, 127)
+  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
+  SetKnobValue 2, (TranslateScale dkMax, 1, 16, 0, 127)
+  SetKnobValue 3, 0
+@End
+
+@DrawCC
+  LabelKnobs {CC monitor}
+  if dkLearn >= 0
+    LabelPads {Move a CC control to learn}
+  else
+    LabelPads {Learn or clear a mapping}
+  endif
+  Call @ClearPads
+  if dkCCOn
+    LabelPad 0, {CC IN ON}
+    LatchPad 0, YES
+  else
+    LabelPad 0, {CC IN OFF}
+  endif
   LabelPad 3, {CANCEL LEARN}
   LabelPad 4, {LEARN MODE}
   LabelPad 5, {LEARN OFF}
@@ -478,7 +663,7 @@ External notes retain their incoming pitch; the octave control affects touch pad
   for dkDraw = 0 to 3
     dkLabelPad = dkDraw + 8
     if dkMap[dkDraw] >= 0
-      LabelPad dkLabelPad, {CLR CC }, dkMap[dkDraw]
+      LabelPad dkLabelPad, {CLR }, dkMap[dkDraw], { CH}, dkMapCh[dkDraw]+1
     else
       LabelPad dkLabelPad, {UNMAPPED}
     endif
@@ -486,25 +671,79 @@ External notes retain their incoming pitch; the octave control affects touch pad
       LatchPad (dkDraw + 4), YES
     endif
   endfor
+  ColorPad 12, 0
+  ColorPad 13, 0
   if dkLastCC >= 0
     LabelPad 12, {CC }, dkLastCC, { : }, dkLastVal
+    LabelPad 13, {CH }, dkLastCCCh+1
   else
     LabelPad 12, {NO CC YET}
+    LabelPad 13, {CH --}
   endif
-  if dkLastNote >= 0
-    LabelPad 13, {NOTE }, dkLastNote
-  else
-    LabelPad 13, {NO NOTE YET}
-  endif
-  ColorPad 14, 1
-  LabelPad 14, {TARGET OFF}
+  ColorPad 15, 3
   LabelPad 15, {BACK}
-  LabelKnob 0, {Input Ch: }, dkInputCh+1
-  LabelKnob 1, {Vel: }, dkVel
-  LabelKnob 2, {Targets: }, dkMax
-  LabelKnob 3, { }
-  SetKnobValue 0, (TranslateScale dkInputCh, 0, 15, 0, 127)
-  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
-  SetKnobValue 2, (TranslateScale dkMax, 1, 16, 0, 127)
-  SetKnobValue 3, 0
+  for dkDraw = 0 to 3
+    LabelKnob dkDraw, { }
+    SetKnobValue dkDraw, 0
+  endfor
+@End
+
+@BaseColor
+  // Natural notes white; accidental notes lavender.
+  ColorPad dkDraw, 0
+  if dkDraw = 1 or dkDraw = 3 or dkDraw = 6 or dkDraw = 8 or dkDraw = 10
+    ColorPad dkDraw, 5
+  endif
+@End
+
+@DrawMonitor
+  LabelKnobs {HW Ch }, dkInputCh+1
+  if dkLastOut >= 0
+    LabelPads {Keys pressed: }, dkPhysCount, { | Last OUT }, dkLastOut, { | Monitor}
+  else
+    LabelPads {Keys pressed: }, dkPhysCount, { | Last OUT -- | Monitor}
+  endif
+  Call @ClearPads
+  for dkDraw = 0 to 11
+    Call @BaseColor
+    if dkLastNote >= 0
+      dkDisplayNote = (dkLastOct + 1) * 12 + dkDraw
+      if dkDisplayNote <= 127
+        LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkLastOct
+        if dkDisplayNote = dkLastNote
+          ColorPad dkDraw, 7
+        endif
+        if dkPhysDown[dkDisplayNote]
+          ColorPad dkDraw, 2
+          LatchPad dkDraw, YES
+        endif
+      else
+        LabelPad dkDraw, {--}
+      endif
+    else
+      LabelPad dkDraw, {--}
+    endif
+  endfor
+  ColorPad 12, 0
+  ColorPad 13, 0
+  ColorPad 14, 0
+  if dkLastNote >= 0
+    LabelPad 12, {LAST }, (NoteName dkLastNote, NO), dkLastOct
+    LabelPad 13, {IN }, dkLastVel
+    if dkPhysDown[dkLastNote]
+      LabelPad 14, {PRESSED}
+    else
+      LabelPad 14, {RELEASED}
+    endif
+  else
+    LabelPad 12, {NO NOTE}
+    LabelPad 13, {IN --}
+    LabelPad 14, {KEY --}
+  endif
+  ColorPad 15, 3
+  LabelPad 15, {BACK}
+  for dkDraw = 0 to 3
+    LabelKnob dkDraw, { }
+    SetKnobValue dkDraw, 0
+  endfor
 @End
