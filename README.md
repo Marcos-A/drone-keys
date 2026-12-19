@@ -11,7 +11,7 @@
 Latch a low note on one synth, switch to another and play over it from a hardware keyboard. Drone Keys v1.1 adds external MIDI input, independent control of up to 16 instruments and MIDI CC Learn.
 
 > [!WARNING]
-> **v1.1 is in testing.** The project owner reports simulation tests. Full testing in Mozaic and with physical hardware is pending. For live use, choose [stable v1.0](https://github.com/Marcos-A/dronekeys/releases/tag/v1.0.0) and its [setup guide](https://github.com/Marcos-A/dronekeys/blob/main/README.md).
+> **v1.1 is in testing.** The project owner reports simulation tests. Full testing in Mozaic and with physical hardware is pending. For live use, choose [stable v1.0](https://github.com/Marcos-A/drone-keys/releases/tag/v1.0.0) and its [setup guide](https://github.com/Marcos-A/drone-keys/blob/main/README.md).
 
 ## Quick start in AUM
 
@@ -77,4 +77,4 @@ These checks describe expected behavior. Record the host, device and MIDI channe
 
 ---
 
-[Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) · [Stable guide](https://github.com/Marcos-A/dronekeys/blob/main/README.md)
+[Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) · [Stable guide](https://github.com/Marcos-A/drone-keys/blob/main/README.md)
