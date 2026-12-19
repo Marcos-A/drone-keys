@@ -1,0 +1,185 @@
+@Description
+Drone Keys v1.0 - independent MIDI keyboard for AUM.
+
+12 chromatic note pads.
+HOLD toggles each note on and off; PLAY behaves like a normal keyboard.
+Oct - and Oct + change octave. Held notes survive octave changes in HOLD.
+ALL OFF releases every note, including higher/lower octaves.
+Knobs: octave, velocity, MIDI output channel and mode.
+C4 = MIDI note 60. Default: C2, velocity 100, MIDI channel 1, HOLD.
+Switching mode/channel or stopping the host releases active notes.
+On reload, settings persist but held notes do not restart.
+Use one Mozaic instance for each instrument. No MIDI input is needed.
+@End
+
+@OnLoad
+  ShowLayout 2
+  SetShortName {DroneKeys}
+  LabelKnobs {Drone Keys controls}
+  if Unassigned dkInitialized
+    dkOct = 2
+    dkVel = 100
+    dkCh = 0
+    dkHold = YES
+    dkInitialized = YES
+  endif
+
+  // Never restore a note as held without sending its Note On.
+  FillArray dkActive, 0, 128
+  FillArray dkPressed, -1, 12
+  dkCount = 0
+
+  ColorPad 12, 4
+  ColorPad 13, 4
+  ColorPad 14, 3
+  ColorPad 15, 1
+  LabelPad 12, {OCT -}
+  LabelPad 13, {OCT +}
+  LabelPad 15, {ALL OFF}
+  Call @Draw
+@End
+
+@OnPadDown
+  dkPad = LastPad
+  if dkPad < 12
+    dkNote = (dkOct + 1) * 12 + dkPad
+    if dkNote <= 127
+      if dkHold
+        if dkActive[dkNote] = 0
+          SendMIDINoteOn dkCh, dkNote, dkVel
+          dkActive[dkNote] = 1
+          dkCount = dkCount + 1
+        else
+          SendMIDINoteOff dkCh, dkNote, 0
+          dkActive[dkNote] = 0
+          dkCount = dkCount - 1
+        endif
+      else
+        if dkPressed[dkPad] = -1
+          SendMIDINoteOn dkCh, dkNote, dkVel
+          dkPressed[dkPad] = dkNote
+          dkActive[dkNote] = 1
+          dkCount = dkCount + 1
+        endif
+      endif
+    endif
+  elseif dkPad = 12
+    if dkOct > -1
+      dkNewOct = dkOct - 1
+      Call @ChangeOctave
+    endif
+  elseif dkPad = 13
+    if dkOct < 9
+      dkNewOct = dkOct + 1
+      Call @ChangeOctave
+    endif
+  elseif dkPad = 14
+    Call @ReleaseNotes
+    dkHold = NOT dkHold
+  elseif dkPad = 15
+    Call @ReleaseNotes
+    SendMIDICC dkCh, 64, 0
+    SendMIDICC dkCh, 123, 0
+  endif
+  Call @Draw
+@End
+
+@OnPadUp
+  dkPad = LastPad
+  if dkPad < 12
+    if NOT dkHold
+      dkNote = dkPressed[dkPad]
+      if dkNote >= 0
+        SendMIDINoteOff dkCh, dkNote, 0
+        dkPressed[dkPad] = -1
+        dkActive[dkNote] = 0
+        dkCount = dkCount - 1
+      endif
+      Call @Draw
+    endif
+  endif
+@End
+
+@OnKnobChange
+  dkKnob = LastKnob
+  dkValue = GetKnobValue dkKnob
+  if dkKnob = 0
+    dkNewOct = Round (TranslateScale dkValue, 0, 127, -1, 9)
+    Call @ChangeOctave
+  elseif dkKnob = 1
+    dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
+  elseif dkKnob = 2
+    dkNewCh = Round (TranslateScale dkValue, 0, 127, 0, 15)
+    if dkNewCh <> dkCh
+      Call @ReleaseNotes
+      dkCh = dkNewCh
+    endif
+  elseif dkKnob = 3
+    dkNewHold = dkValue >= 64
+    if dkNewHold <> dkHold
+      Call @ReleaseNotes
+      dkHold = dkNewHold
+    endif
+  endif
+  Call @Draw
+@End
+
+@OnHostStop
+  Call @ReleaseNotes
+  Call @Draw
+@End
+
+@ChangeOctave
+  if dkNewOct <> dkOct
+    if NOT dkHold
+      Call @ReleaseNotes
+    endif
+    dkOct = dkNewOct
+  endif
+@End
+
+@ReleaseNotes
+  for dkRelease = 0 to 127
+    if dkActive[dkRelease]
+      SendMIDINoteOff dkCh, dkRelease, 0
+      dkActive[dkRelease] = 0
+    endif
+  endfor
+  FillArray dkPressed, -1, 12
+  dkCount = 0
+@End
+
+@Draw
+  // Display the visible octave; dkCount includes all held octaves.
+  for dkDraw = 0 to 11
+    dkDisplayNote = (dkOct + 1) * 12 + dkDraw
+    if dkDisplayNote <= 127
+      LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkOct
+      LatchPad dkDraw, dkActive[dkDisplayNote]
+    else
+      LabelPad dkDraw, {--}
+      LatchPad dkDraw, NO
+    endif
+  endfor
+
+  LabelPads {Drone Keys | Active: }, dkCount
+  LabelKnob 0, {Oct: }, dkOct
+  LabelKnob 1, {Vel: }, dkVel
+  LabelKnob 2, {MIDI Ch: }, dkCh+1
+
+  if dkHold
+    LabelPad 14, {HOLD}
+    LabelKnob 3, {HOLD}
+    LatchPad 14, YES
+    SetKnobValue 3, 127
+  else
+    LabelPad 14, {PLAY}
+    LabelKnob 3, {PLAY}
+    LatchPad 14, NO
+    SetKnobValue 3, 0
+  endif
+
+  SetKnobValue 0, (TranslateScale dkOct, -1, 9, 0, 127)
+  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
+  SetKnobValue 2, (TranslateScale dkCh, 0, 15, 0, 127)
+@End

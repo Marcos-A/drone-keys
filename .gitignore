@@ -1,0 +1,10 @@
+# Finder and Windows Explorer metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Editor backups and swap files
+*~
+*.swp
+*.swo
