@@ -1,5 +1,7 @@
 # DroneKeys
 
+**Testing branch** · [Drone Keys v1.1](DroneKeys-v1.1.txt) is experimental. For live use, download [stable v1.0](https://github.com/Marcos-A/dronekeys/releases/tag/v1.0.0).
+
 MIDI scripts for [Mozaic Plugin Workshop](https://ruismaker.com/) on iOS and iPadOS.
 
 ## [Drone Keys v1.0](DroneKeys-v1.txt)
@@ -25,3 +27,14 @@ Use a separate Mozaic instance for each instrument. See the [Mozaic manual](http
 | Four knobs | Set octave, velocity, MIDI output channel and mode, from left to right. |
 
 The initial settings are **C2**, velocity **100**, channel **1** and **HOLD**. C4 is MIDI note 60. Changing mode or channel, or stopping the host, releases active notes. Reloading restores settings without restarting held notes.
+
+## Testing v1.1
+
+Follow the setup steps above using [DroneKeys-v1.1.txt](DroneKeys-v1.1.txt). Route two instruments to receive Mozaic output on channels 1 and 2 respectively. Tap **SHIFT** to configure the target count and hardware input channel. Tap **BACK** to return.
+
+1. Hold a note on target 1, switch to target 2 with the third knob and hold another note. Check that both sound.
+2. Tap **ALL OFF**. Only target 2 should stop. Tap **SHIFT** and **PANIC ALL** to silence both.
+3. With hardware input enabled, play an external key in PLAY mode, change targets and release the key. Verify that the original instrument stops.
+4. To test CC Learn, tap **SHIFT**, select **LEARN MODE** and operate a MIDI CC control. Check that crossing 64 upwards switches the selected target’s mode once.
+
+These are expected results. The owner reports simulation testing. Full Mozaic and hardware testing is pending.
