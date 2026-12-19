@@ -1,40 +1,80 @@
-# DroneKeys
+<div align="center">
 
-**Testing branch** · [Drone Keys v1.1](DroneKeys-v1.1.txt) is experimental. For live use, download [stable v1.0](https://github.com/Marcos-A/dronekeys/releases/tag/v1.0.0).
+# Drone Keys
 
-MIDI scripts for [Mozaic Plugin Workshop](https://ruismaker.com/) on iOS and iPadOS.
+**A MIDI latch keyboard for Mozaic on iPhone and iPad**
 
-## [Drone Keys v1.0](DroneKeys-v1.txt)
+[**Open v1.1 script**](DroneKeys-v1.1.txt) · [Controls](#controls) · [Test checklist](#test-checklist) · [Changelog](CHANGELOG.md)
 
-Play a 12-pad chromatic keyboard in AUM or build a drone across several octaves. Drone Keys generates MIDI from its pads, so you only need a receiving instrument.
+</div>
 
-### Set up in AUM
+Latch a low note on one synth, switch to another and play over it from a hardware keyboard. Drone Keys v1.1 adds external MIDI input, independent control of up to 16 instruments and MIDI CC Learn.
 
-1. Load a software instrument in AUM and add Mozaic to a MIDI channel.
-2. Route Mozaic’s MIDI output to the instrument. The script starts on MIDI channel 1.
-3. Open [DroneKeys-v1.txt](DroneKeys-v1.txt) and copy the entire script. Replace the contents of Mozaic’s code editor with the script and tap **Upload**.
-4. Tap **C2**. The note should keep sounding after you lift your finger. Tap **OCT +**, then **G3**. The active count should now show two notes. Tap **ALL OFF** to silence both.
+> [!WARNING]
+> **v1.1 is in testing.** The project owner reports simulation tests. Full testing in Mozaic and with physical hardware is pending. For live use, choose [stable v1.0](https://github.com/Marcos-A/dronekeys/releases/tag/v1.0.0) and its [setup guide](https://github.com/Marcos-A/dronekeys/blob/main/README.md).
 
-Use a separate Mozaic instance for each instrument. See the [Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) for more on the editor and presets.
+## Quick start in AUM
 
-### Controls
+You'll need [Mozaic Plugin Workshop](https://ruismaker.com/), an AUv3 host and a MIDI instrument. A hardware keyboard is optional.
 
-| Control | What it does |
+1. **Load Mozaic** on a MIDI channel. Copy all of [DroneKeys-v1.1.txt](DroneKeys-v1.1.txt) into the code editor, replacing its contents. Tap **Upload**.
+2. **Route the output** to your instruments. Each target corresponds to a MIDI channel. Set each instrument to receive only its own channel.
+3. **Tap SHIFT** and set **Targets** to the number of instruments. For a hardware keyboard, route its MIDI to Mozaic, enable **HW IN** and match **Input Ch** to the keyboard.
+4. **Tap BACK** to play. Turn the third knob to switch targets.
+
+### Try two layers
+
+| Target | Receiver | Try this |
+| --- | --- | --- |
+| **T1** | Bass synth on channel 1 | Tap **C2** in HOLD. |
+| **T2** | Pad synth on channel 2 | Tap **G3** in HOLD. The bass should continue. |
+
+The display shows the selected target and two counts. `T2 | Active: 1/2` means one active note on target 2 and two across all targets.
+
+## Controls
+
+| Main page | Action |
 | --- | --- |
-| HOLD / PLAY | Tap to switch modes. In HOLD, tap a note to start or stop it. In PLAY, lift your finger to stop the note. |
-| OCT − / OCT + | Move one octave down or up. Held notes continue in HOLD. In PLAY, changing octave releases active notes. |
-| ALL OFF | Release notes across all octaves and send sustain off and all notes off on the current MIDI channel. |
-| Four knobs | Set octave, velocity, MIDI output channel and mode, from left to right. |
+| **12 note pads** | Tap to latch or release a note in HOLD. In PLAY, lift your finger to release it. |
+| **OCT − / OCT +** | Shift the touchscreen octave. External notes keep their original pitch. |
+| **HOLD / PLAY** | Change the selected target’s mode and release its notes. |
+| **ALL OFF** | Release only the selected target. |
+| **Knobs 1–4** | Set octave, fixed velocity, target and target mode. |
 
-The initial settings are **C2**, velocity **100**, channel **1** and **HOLD**. C4 is MIDI note 60. Changing mode or channel, or stopping the host, releases active notes. Reloading restores settings without restarting held notes.
+| SHIFT page | Action |
+| --- | --- |
+| **HW IN** | Enable or disable external notes. |
+| **HW VEL / FIXED VEL** | Use incoming velocity or the velocity knob. |
+| **TARGET OFF** | Release the selected target from the settings page. |
+| **PANIC ALL** | Release notes on every target. |
+| **Knobs 1–3** | Set input channel, fixed velocity and target count. |
 
-## Testing v1.1
+**Defaults** · C2 · velocity 100 · HOLD · target 1 of 4 · hardware input on channel 1 · hardware velocity
 
-Follow the setup steps above using [DroneKeys-v1.1.txt](DroneKeys-v1.1.txt). Route two instruments to receive Mozaic output on channels 1 and 2 respectively. Tap **SHIFT** to configure the target count and hardware input channel. Tap **BACK** to return.
+## MIDI CC Learn
 
-1. Hold a note on target 1, switch to target 2 with the third knob and hold another note. Check that both sound.
-2. Tap **ALL OFF**. Only target 2 should stop. Tap **SHIFT** and **PANIC ALL** to silence both.
-3. With hardware input enabled, play an external key in PLAY mode, change targets and release the key. Verify that the original instrument stops.
-4. To test CC Learn, tap **SHIFT**, select **LEARN MODE** and operate a MIDI CC control. Check that crossing 64 upwards switches the selected target’s mode once.
+Tap **SHIFT**, select a Learn pad and move a control on your MIDI device. Check the incoming CC number and value on the settings page. Use **CLR CC** to remove a mapping.
 
-These are expected results. The owner reports simulation testing. Full Mozaic and hardware testing is pending.
+| Learn pad | Expected response |
+| --- | --- |
+| **LEARN MODE** | Toggle HOLD and PLAY on the selected target. |
+| **LEARN OFF** | Release the selected target. |
+| **LEARN TARGET** | Map values 0–127 across the configured targets. |
+| **LEARN PANIC** | Release every target. |
+
+For MODE, OFF and PANIC, send a value below 64 followed by a value of 64 or higher to trigger the action.
+
+## Test checklist
+
+These checks describe expected behavior. Record the host, device and MIDI channels when reporting a failure.
+
+- [ ] Latch a note on each target. **ALL OFF** should silence only the selected target.
+- [ ] With notes on two targets, tap **SHIFT → PANIC ALL**. Both counts should reach zero.
+- [ ] In PLAY, hold a hardware key, change targets and release it. The original instrument should stop.
+- [ ] In PLAY, sound the same pitch from the touchscreen and keyboard. Release one source, then the other. The note should stop on the final release.
+- [ ] Map a button to **LEARN MODE**. Check that one press and release changes mode once.
+- [ ] Stop the host transport, then reload the saved session. No held notes should restart.
+
+---
+
+[Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) · [Stable guide](https://github.com/Marcos-A/dronekeys/blob/main/README.md)
