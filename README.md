@@ -177,7 +177,7 @@ The FM-1 works as a keyboard for Drone Keys over USB-C (tested with FMini-1 v2.6
 
 1. **Silence the FM-1** if you only want it as a controller: in FMini-1’s **PRESET SETTINGS**, set **VOLUME** to **0** and save that preset.
 2. **Route it:** in AUM, connect the FM-1’s MIDI to Mozaic only.
-3. **Match the pads:** in Drone Keys’ settings, choose **START F**. The FM-1’s keys start on F, so its C is the 8th key; press its **OCT −** to reach a lower C.
+3. **Match the pads:** in Drone Keys’ settings, choose **START F**, then turn **T Oct** until it reads **F3-E4**. The pads now mirror the FM-1’s first 12 keys at its normal octave: its first C lights the C4 pad.
 
 ### Knobs as controls
 
@@ -218,7 +218,7 @@ To learn one, tap the LEARN pad and give the knob **one click** in that directio
 | **Input and session tests in AUM (1.1)** | Hardware monitor, HW IN off, session save and restore, transport stop, incoming and fixed velocity. |
 | **Simulation (1.1)** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting, outside Mozaic. |
 | **CC Learn with an FM-1 (1.1)** | MODE, OFF, TARGET and PANIC learned from the FM-1’s knobs on the FMini-1 fork. |
-| **Still to verify (1.2)** | HOLD, PLAY, TGT ±, OCT ±, the three CC pages, **START F**, the new pad order and the other-target colours, on an iPad; other hosts and devices. |
+| **Still to verify (1.2)** | HOLD, PLAY, TGT ±, OCT ±, the three CC pages, **START F**, the T Oct range label, the new pad order and the other-target colours, on an iPad; other hosts and devices. |
 
 ## Resources and contributions
 
