@@ -66,7 +66,7 @@ START F   F   F#  G   G#  A   A#   OCT-  OCT+
 | **T Oct** (or **F Oct**) | The pads’ range, shown as `Oct C2-B2` (or `Fol C2-B2`) | C2–B2 |
 | **Fix V** | Velocity of touch notes, and of keyboard notes with **FIXED VEL** | 100 |
 | **Target** | The selected target (MIDI channel) | 1 |
-| **HOLD / PLAY** | The selected target’s mode | HOLD |
+| **HOLD / PLAY** | The selected target’s mode, with its number (`T1 HOLD`) | T1 HOLD |
 
 **Pad colours**
 

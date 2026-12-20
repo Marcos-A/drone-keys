@@ -774,12 +774,12 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   LabelKnob 2, {Target: }, dkTarget+1
   if dkMode[dkTarget]
     LabelPad dkKeyPad[14], {HOLD}
-    LabelKnob 3, {HOLD}
+    LabelKnob 3, {T}, dkTarget+1, { HOLD}
     LatchPad dkKeyPad[14], YES
     SetKnobValue 3, 127
   else
     LabelPad dkKeyPad[14], {PLAY}
-    LabelKnob 3, {PLAY}
+    LabelKnob 3, {T}, dkTarget+1, { PLAY}
     LatchPad dkKeyPad[14], NO
     SetKnobValue 3, 0
   endif
