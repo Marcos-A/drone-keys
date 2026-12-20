@@ -4,66 +4,45 @@
 
 **A MIDI performance keyboard for Mozaic on iPhone and iPad**
 
-[**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Quick start](#quick-start) · [MIDI routing](#midi-routing) · [Hardware](#hardware-monitor) · [Changelog](CHANGELOG.md)
+[**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Quick start](#quick-start) · [Screens](#the-four-screens) · [Targets](#targets) · [CC Learn](#midi-cc-learn) · [FM-1](#using-an-m-vave-fm-1) · [Changelog](CHANGELOG.md)
 
 </div>
 
 Latch a low C on one synth, add a chord on another and play a melody over both. The first two layers keep sounding while you reach for the filter, ride the feedback or reshape the reverb.
 
-Drone Keys is a programmable keyboard and note latch for Bram Bos’s Mozaic. Play from the touchscreen, a MIDI keyboard or both. It sends MIDI to your instruments, which produce the audio. You decide when each note starts and stops, with no sequence to program.
+Drone Keys is a keyboard and note latch for Bram Bos’s Mozaic. Play from the touchscreen, a MIDI keyboard or both. It sends MIDI to your instruments; they make the sound. You decide when each note starts and stops, with no sequence to program.
 
-Built for drone, dark ambient and experimental performance, it works equally well for slow soundscapes, industrial textures, noise and power electronics.
+Built for drone, dark ambient and experimental performance: slow soundscapes, industrial textures, noise and power electronics.
 
 <!-- Add a screenshot of the main keyboard in AUM here when available. -->
 
 ## Quick start
 
 1. Install [Mozaic Plugin Workshop](https://apps.apple.com/us/app/mozaic-plugin-workshop/id1457962653).
-2. Download [DroneKeys-v1.2.txt](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) or open the [script on GitHub](DroneKeys-v1.2.txt). Copy the entire file.
-3. Replace the contents of Mozaic’s **CODE** editor with the script and press **UPLOAD**. Save it as a Mozaic preset.
-4. In AUM or another compatible AUv3 MIDI host, load Mozaic on a MIDI channel and open the preset. Load a synth on an audio channel.
-5. Connect Mozaic’s MIDI output to the synth and let it receive on channel **1**.
+2. Download [DroneKeys-v1.2.txt](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) (or open the [script on GitHub](DroneKeys-v1.2.txt)) and copy the whole file.
+3. In Mozaic, paste it into the **CODE** editor, press **UPLOAD** and **SAVE** it as a preset.
+4. In **AUM** (or another AUv3 MIDI host), load Mozaic on a MIDI channel and open the preset. Load a synth on an audio channel.
+5. In AUM’s MIDI matrix, connect Mozaic’s output to the synth. Let the synth receive on channel **1**.
 
-Standalone Mozaic is useful for editing and saving presets. Use an AUv3 MIDI host for external MIDI routing.
+> [!NOTE]
+> Use Mozaic inside a host such as AUM. The standalone Mozaic app is fine for editing and saving presets, but external MIDI (a keyboard, the FM-1’s knobs) does not reach it.
 
-**Play your first drone.** Start in **HOLD** on target 1. Tap **C2**, then **OCT +** and **G3**. Both notes should sustain. Tap **G3** again to leave the low C playing. Tap **ALL OFF** to release it.
+**Your first drone:** in **HOLD** on target 1, tap **C2**, then **OCT +** and **G3**. Both notes keep sounding. Tap **G3** again to stop it. Tap **ALL OFF** to stop the C.
 
-## Playing live
+## The four screens
 
-Each of the 16 possible targets has its own MIDI channel, held notes and playing mode. The pads show the selected target’s notes in green; a note sounding on another target takes another colour and names that target, for example **C3 T2**. Switching targets or octaves leaves existing layers intact. In **PLAY**, releasing a key sends Note Off to the instrument where you started the note, even after switching targets.
-
-| On the main keyboard | What happens |
-| --- | --- |
-| **12 chromatic pads** | Play one octave. Use **OCT −** and **OCT +** to move between registers. |
-| **HOLD** | Tap a note once to latch it and again to release it. |
-| **PLAY** | Hold a note for as long as you want it to sound. If touch and hardware share a note, release both to end it. |
-| **ALL OFF** | Release the selected target across every octave. |
-| **SHIFT → PANIC ALL** | Release all targets and reset sustain on every configured channel. |
-
-> [!IMPORTANT]
-> Switching **HOLD / PLAY** releases the selected target’s notes. A HOLD or PLAY control on a target already in that mode changes nothing. Stopping the host transport releases all active notes. Saved sessions restore settings without restarting drones. Long effect tails can continue after release.
-
-### Four screens
-
-| Screen | How to get there | What you can do |
+| Screen | How to open it | What it is for |
 | --- | --- | --- |
-| Performance | Open the preset or press **SHIFT** from another screen | Play, change octave and switch targets. |
-| Settings | **SHIFT** from performance | Set **In Ch**, **Fix V** and **Tgts**. Choose hardware, velocity, octave and first-pad modes. |
-| Hardware monitor | **SHIFT → HW MONITOR** | Inspect incoming keys without triggering notes from the display. |
-| CC setup | **SHIFT → CC SETUP** | Monitor control changes and assign hardware controls, on three pages of actions. |
+| **Main** | Opens with the preset; **SHIFT** returns to it | Play, change octave, switch targets |
+| **Settings** | **SHIFT** from the main screen | Input, velocity, octave and pad options |
+| **CC setup** | Settings → **CC SETUP** | Assign MIDI controls (CC Learn) |
+| **Hardware monitor** | Settings → **HW MONITOR** | See incoming keys without playing them |
 
-**BACK** returns one level. The four screens use Mozaic’s built-in pad and knob layout.
+**BACK** goes up one level.
 
-### Main knobs
+### Main screen
 
-| Knob | Function | Initial setting |
-| --- | --- | --- |
-| **T Oct / F Oct** | Touch octave, independent or following input | C2, independent |
-| **Fix V** | Velocity for touch and optional hardware override, 1–127 | 100 |
-| **Target** | Output channel, from 1 through the configured target count | 1 of 4 |
-| **HOLD / PLAY** | Mode for the current target | HOLD |
-
-The main page shows six notes a row, then **OCT −** and **OCT +** at the end of the top row and **HOLD/PLAY** and **ALL OFF** at the end of the bottom row. **PADS FROM C** (the default) starts at C; **PADS FROM F** starts at F, as the FM-1’s keys do.
+Twelve notes, six a row, with the controls at the end of each row:
 
 ```text
 PADS FROM C   C   C#  D   D#  E   F    OCT-  OCT+
@@ -73,145 +52,178 @@ PADS FROM F   F   F#  G   G#  A   A#   OCT-  OCT+
               B   C   C#  D   D#  E    HOLD  ALL OFF
 ```
 
-In settings, **INDEP OCT** keeps the touchscreen in your chosen register. **FOLLOW OCT** moves it to the octave of the incoming note when **HW IN** is on. Playing B3 then C4 can shift the display. External pitches stay unchanged.
+**PADS FROM C** is the default. **PADS FROM F** (in settings) starts at F, like the FM-1’s keys.
 
-MIDI notes alone cannot reveal a keyboard’s exact transposition setting. Pressing its octave button may send nothing until you play the next note.
+| Pad | What it does |
+| --- | --- |
+| **Note pads** | In **HOLD**, tap once to start a note and again to stop it. In **PLAY**, the note sounds while you hold the pad. |
+| **OCT − / OCT +** | Move the pads down or up one octave (−1 to 9). |
+| **HOLD / PLAY** | Switch the selected target’s mode. This stops that target’s notes. |
+| **ALL OFF** | Stop every note on the selected target, in every octave. |
 
-## MIDI routing
+| Knob | What it sets | Starts at |
+| --- | --- | --- |
+| **T Oct** (or **F Oct**) | The pads’ octave | 2 |
+| **Fix V** | Velocity of touch notes, and of keyboard notes with **FIXED VEL** | 100 |
+| **Target** | The selected target (MIDI channel) | 1 |
+| **HOLD / PLAY** | The selected target’s mode | HOLD |
 
-### One instrument
+**Pad colours**
 
-```text
-Drone Keys ──MIDI──► Synthesizer ──► Audio effects
-```
+| Colour | Meaning |
+| --- | --- |
+| White / lavender | A natural / a sharp, not sounding |
+| Green | Sounding on the selected target |
+| Another colour, labelled **T2**, **T3**… | Sounding on another target (the lowest one, if several) |
+| Yellow | The key is held down on your MIDI keyboard |
+| Light blue / red | Controls / stop and panic |
 
-Leave **Target** at 1. Add effects after the synth so you can shape the sound while the notes sustain.
-
-### Independent keyboards
-
-```text
-Drone Keys 1 ──► Synthesizer 1
-Drone Keys 2 ──► Synthesizer 2
-Drone Keys 3 ──► Synthesizer 3
-```
-
-Load one Mozaic instance per instrument. Route each instance only to its own synth. All three can use target 1.
-
-### One keyboard for several instruments
-
-```text
-                ┌── MIDI Ch 1 ──► Bass
-Drone Keys ─────┼── MIDI Ch 2 ──► Pad
-                └── MIDI Ch 3 ──► Lead
-```
-
-1. In AUM, open the **MIDI Matrix** and connect the same Mozaic output to all three synth destinations.
-2. Tap each destination name to open its MIDI filter. Enable only channel **1** for Bass, **2** for Pad and **3** for Lead.
-3. In Drone Keys, tap **SHIFT**, set **Tgts** to **3** and tap **BACK**.
-4. Latch a bass note on T1 and a chord on T2. Select T3 and switch it to **PLAY** for the lead. **ALL OFF** on T2 removes just the chord.
-
-### External keyboard
-
-```text
-MIDI keyboard ──► Drone Keys ──► Virtual instruments
-```
-
-Route the keyboard to Mozaic. Remove direct routes from the keyboard to the synths to avoid doubling. Leave the keyboard transmitting on channel **1**, set **In Ch** to **1** and enable **HW IN**. The **Target** knob chooses the outgoing channel.
-
-**HW VEL** passes incoming velocity through. **FIXED VEL** uses **Fix V** instead. Turn **HW IN** off to monitor keys without triggering notes. Touch remains available and latched drones continue.
-
-## Hardware monitor
-
-The main header separates what your hands are doing from what the instruments are playing.
+**The header** shows what you play and what Drone Keys sends:
 
 ```text
 T1 | Active 2/5 | HW B3 IN 100 OUT 40 PRESSED
 ```
 
-| Readout | Meaning |
+| Part | Meaning |
 | --- | --- |
 | **T1** | Target 1 is selected. |
-| **Active 2/5** | Two notes are active on T1 and five across all targets. |
-| **HW B3** | B3 was the last incoming note on the configured input channel. |
-| **IN 100** | The keyboard sent velocity 100. |
-| **OUT 40** | Drone Keys sent a new Note On at velocity 40 for that event. |
-| **PRESSED / RELEASED** | The last key is physically down or up, regardless of latching. |
+| **Active 2/5** | 2 notes sound on T1, 5 on all targets. |
+| **HW B3** | The last note from your keyboard. |
+| **IN 100 / OUT 40** | The velocity it arrived with / the velocity Drone Keys sent. **OUT --** means no new note was sent (for example, the key stopped a held note). |
+| **PRESSED / RELEASED** | Whether that key is still down. |
 
-**OUT --** means the last incoming Note On produced no new Note On. This can happen when you toggle a held note off, share an already sounding pitch or disable hardware triggering. Changing **Fix V** later leaves the recorded value unchanged.
+### Settings
 
-Open **SHIFT → HW MONITOR** for a read-only view of the last note’s octave, pitch, velocity and total number of keys down across octaves. Monitoring continues with **HW IN OFF**.
-
-| Colour | Meaning |
+| Pad or knob | Choices |
 | --- | --- |
-| White / lavender | Natural notes and information / sharp notes |
-| Yellow | A hardware key is down. On the main keyboard, illumination still shows whether the note is active. |
-| Green | Active note on the selected target |
-| Colour 6 with **T2**, **T3**… | Active note on another target, the lowest one holding it |
-| Light blue | Performance and configuration controls |
-| Red | Release and panic controls |
-| Magenta | Last played note after release in the hardware monitor |
+| **HW IN** | ON: your keyboard plays notes. OFF: it is only monitored. |
+| **HW VEL / FIXED VEL** | Keyboard notes keep their velocity, or use **Fix V**. |
+| **INDEP OCT / FOLLOW OCT** | The pads stay in their octave, or jump to the octave of the last keyboard note. |
+| **PADS FROM C / PADS FROM F** | Where the note pads start. |
+| **TARGET OFF / PANIC ALL** | Stop the selected target / stop every target. |
+| **In Ch** knob | The MIDI channel your keyboard sends on (1–16). |
+| **Fix V** knob | Fixed velocity (1–127). |
+| **Tgts** knob | How many targets you use (1–16). See [Targets](#targets). |
+
+### Hardware monitor
+
+A read-only view of your keyboard: the last note, its velocity and how many keys are down. It works even with **HW IN** off. Yellow pads are keys held down; magenta is the last key released.
+
+## Targets
+
+A **target** is one MIDI channel with its own notes and its own HOLD/PLAY mode. Target 1 sends on channel 1, target 2 on channel 2, and so on.
+
+- **How many:** set **Tgts** in Drone Keys’ settings (1–16, default 4). The host and the keyboard do not set it. Lowering it stops the notes on the targets you remove.
+- **Which one plays:** the **Target** knob (or a learned control, see [CC Learn](#midi-cc-learn)). New notes go to the selected target.
+- **Layers stay:** switching targets or octaves leaves sounding notes alone. In PLAY, a note always stops on the target where it started.
+
+### Routing in AUM
+
+**One synth:** leave **Target** at 1.
+
+```text
+Drone Keys ──► Synth ──► Effects
+```
+
+**Several synths from one Drone Keys** (one target each):
+
+```text
+                ┌── Ch 1 ──► Bass
+Drone Keys ─────┼── Ch 2 ──► Pad
+                └── Ch 3 ──► Lead
+```
+
+1. In AUM’s **MIDI matrix**, connect Mozaic to all three synths.
+2. Tap each synth’s name to open its MIDI filter and let it receive only its channel: **1** for Bass, **2** for Pad, **3** for Lead.
+3. In Drone Keys’ settings, set **Tgts** to **3**.
+4. Latch a bass note on T1 and a chord on T2, then select T3 in **PLAY** for the lead. **ALL OFF** on T2 removes only the chord.
+
+**Separate Drone Keys per synth:** load one Mozaic per synth and route each to its own synth. Each can stay on target 1.
+
+**A MIDI keyboard:** route it to Mozaic only (not straight to the synths, or notes play twice). Set **In Ch** to the keyboard’s channel and turn **HW IN** on.
 
 ## MIDI CC Learn
 
-Open **SHIFT → CC SETUP**. Enable **CC IN**, tap a Learn pad and move a control. Drone Keys remembers both the CC number and its MIDI channel. Assigning the same pair again moves it to the new action. Tap **CLR** under a mapping to remove it. **PAGE** steps through the three pages of actions.
+Control Drone Keys from knobs, faders or buttons on a MIDI controller.
 
-| Page | Learn pad | Action |
+1. In AUM, route the controller to Mozaic.
+2. Open **Settings → CC SETUP** and check that **CC IN** is on.
+3. Tap a **LEARN** pad, then move or press the control. The pad below shows the learned CC and channel (`CLR 102 CH 1`).
+4. Tap **CLR** to remove a mapping. **PAGE** moves between the three pages.
+
+| Page | Action | What it does |
 | --- | --- | --- |
-| 1 | **LEARN HOLD** | Put the selected target in HOLD. |
-| 1 | **LEARN PLAY** | Put the selected target in PLAY. |
-| 1 | **LEARN OFF** | Release the selected target. |
-| 1 | **LEARN PANIC** | Release all targets. |
-| 2 | **LEARN TARGET** | Select a target across the control’s 0–127 range. |
-| 2 | **LEARN TGT +** | Select the next target, up to **Tgts**. |
-| 2 | **LEARN TGT −** | Select the previous target, down to 1. |
-| 2 | **LEARN MODE** | Switch the selected target between HOLD and PLAY. |
-| 3 | **LEARN OCT +** | Raise the touch octave, up to 9. |
-| 3 | **LEARN OCT −** | Lower the touch octave, down to −1. |
+| 1 | **HOLD** | Selected target to HOLD |
+| 1 | **PLAY** | Selected target to PLAY |
+| 1 | **OFF** | Stop the selected target |
+| 1 | **PANIC** | Stop every target |
+| 2 | **TARGET** | Choose the target by position (knob or fader, 0–127) |
+| 2 | **TGT + / TGT −** | Next / previous target |
+| 2 | **MODE** | Switch HOLD ↔ PLAY (handy with a single button) |
+| 3 | **OCT + / OCT −** | Pads up / down one octave |
 
-TARGET follows a fader or knob. Every other action is a button: it fires once each time the value crosses from below 64 to 64 or higher. With **FOLLOW OCT** on, the next hardware note moves the touch octave again, as it does after the **OCT** pads. **CC IN** works independently of **HW IN**. The monitor listens on all channels. **NO CC YET** means no control change has arrived since loading, even if notes work normally.
+Good to know:
 
-## FM-1 and RemoteFM1 in AUM
+- **TARGET** follows a knob or fader. **All the others are buttons:** they fire once each time the value goes from below 64 to 64 or above.
+- One control does one action. Learning it again moves it to the new action.
+- Drone Keys remembers each control’s MIDI channel. The CC monitor (bottom pads) shows the last CC from any channel; **NO CC YET** means none has arrived.
+- **CC IN** works whether **HW IN** is on or off.
 
-The project owner tested an M-VAVE FM-1 running **FMini-1 v2.6.0** over USB-C with Drone Keys in Mozaic and multiple RemoteFM1 instances in AUM on iPad. You can substitute other MIDI keyboards and synths.
+## Using an M-VAVE FM-1
 
-To use the FM-1 solely as a controller and avoid double audio, open **PRESET SETTINGS** in FMini-1, set **VOLUME** to **0** and save a dedicated silent preset. Route its MIDI only to Mozaic. In AUM, choose **Settings → Mic & Speaker → Output Route**. The iPad’s built-in speakers worked with the FM-1 connected and resolved the perceptible latency heard over AirPlay.
+The FM-1 works as a keyboard for Drone Keys over USB-C (tested with FMini-1 v2.6.0 and the fork below). FMini-1 sends every key at velocity 100, so **FIXED VEL** with your own **Fix V** gives you velocity control. With the FMini-1 fork, its knobs can also control Drone Keys.
 
-This particular firmware and device sent velocity 100 consistently. No outgoing CC messages were observed from its knobs. Other firmware may behave differently.
+### Setup
 
-### FM-1 knobs as CC controls
+1. **Silence the FM-1** if you only want it as a controller: in FMini-1’s **PRESET SETTINGS**, set **VOLUME** to **0** and save that preset.
+2. **Route it:** in AUM, connect the FM-1’s MIDI to Mozaic only.
+3. **Match the pads:** in Drone Keys’ settings, choose **PADS FROM F**. The FM-1’s keys start on F, so its C is the 8th key; press its **OCT −** to reach a lower C.
 
-The official FMini-1 sends no CCs from the FM-1’s knobs. A fork, [Marcos-A/fmini-1](https://github.com/Marcos-A/fmini-1/tree/fm1-knob-cc-out), adds two settings in **GLO → MIDI SETTINGS**:
+### Knobs as controls
 
-- **KNOB CC OUT**: OFF or a channel. KNOB 1–4 send CC 102–105.
-- **KNOB CC MODE**: each knob **SMOOTH** (a 0–127 value) or **BUTTON** (one press per click: CC 102–105 turning right, CC 106–109 turning left).
+The official FMini-1 does not send CCs from the knobs. The [FMini-1 fork](https://github.com/Marcos-A/fmini-1/tree/fm1-knob-cc-out) adds two settings in **GLO → MIDI SETTINGS**:
 
-A **BUTTON** knob gives two Drone Keys buttons, so each click fires its action once. For example:
+| FM-1 setting | Choices |
+| --- | --- |
+| **KNOB CC OUT** | OFF, or the MIDI channel the knobs send on |
+| **KNOB CC MODE** | For each of KNOB 1–4: **SMOOTH** (a 0–127 value, CC 102–105) or **BUTTON** (one press per click: CC 102–105 turning right, CC 106–109 turning left) |
 
-| FM-1 knob (BUTTON) | Turn right | Turn left |
+A **BUTTON** knob is two Drone Keys buttons, one per direction. A layout that works well, with all four knobs on BUTTON:
+
+| FM-1 knob | Turn right | Turn left |
 | --- | --- | --- |
 | KNOB 1 | TGT + | TGT − |
 | KNOB 2 | HOLD | PLAY |
 | KNOB 3 | PANIC | OFF |
 | KNOB 4 | OCT + | OCT − |
 
-Choose **PADS FROM F** in settings so the touch pads start where the FM-1’s keys do. The FM-1’s keys start on F, so C is its 8th key; use its **OCT −** to reach the C below.
+To learn one, tap the LEARN pad and give the knob **one click** in that direction. For **TARGET** (choosing by position), use a **SMOOTH** knob instead.
 
-To learn one, tap the Learn pad and give the knob a single click in that direction. Keep **TARGET** on a **SMOOTH** knob if you prefer sweeping through targets.
+> [!TIP]
+> AUM’s **Settings → Mic & Speaker → Output Route** set to the iPad’s speakers avoided the latency heard over AirPlay with the FM-1 connected.
+
+## Good to know
+
+- Switching **HOLD / PLAY** stops the selected target’s notes. A HOLD or PLAY control on a target already in that mode does nothing.
+- Stopping the host’s transport stops every note.
+- Saved sessions keep your settings and CC mappings, but drones do not restart on reload.
+- Effects with long tails can keep sounding after the notes stop.
+- MIDI cannot tell Drone Keys about a keyboard’s octave buttons until you play the next note.
 
 ## Testing and compatibility
 
-| Evidence | Coverage |
+| What | Coverage |
 | --- | --- |
-| **Project owner’s iPad tests in AUM** | Touch and external notes together, HOLD and PLAY, multi-octave drones, independent and following octaves, per-target modes, switching targets with keys down, correct Note Off routing, selective release and global panic. |
-| **Input and session tests in AUM** | Hardware monitoring, disabling note input, session save and restore, and transport stop. AUM’s built-in keyboard supplied variable velocities for testing input detection and fixed override. |
-| **External simulation** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting. The simulation exercised the logic outside Mozaic. |
-| **CC Learn with an FM-1** | Version 1.1: MODE, OFF, TARGET and PANIC learned from the FM-1’s knobs over USB on the FMini-1 fork. |
-| **Still to verify** | Version 1.2’s TGT +/−, OCT +/− and second CC page on an iPad, other hosts and a broader range of devices and firmware. |
+| **iPad tests in AUM (1.1)** | Touch and keyboard together, HOLD and PLAY, multi-octave drones, independent and following octaves, per-target modes, switching targets with keys down, Note Off routing, release and panic. |
+| **Input and session tests in AUM (1.1)** | Hardware monitor, HW IN off, session save and restore, transport stop, incoming and fixed velocity. |
+| **Simulation (1.1)** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting, outside Mozaic. |
+| **CC Learn with an FM-1 (1.1)** | MODE, OFF, TARGET and PANIC learned from the FM-1’s knobs on the FMini-1 fork. |
+| **Still to verify (1.2)** | HOLD, PLAY, TGT ±, OCT ±, the three CC pages, **PADS FROM F**, the new pad order and the other-target colours, on an iPad; other hosts and devices. |
 
 ## Resources and contributions
 
-[Mozaic programming manual](https://ruismaker.com/manuals/mozaic.pdf) · [AUM routing guide](https://www.kymatica.com/aum/help) · [Version history](CHANGELOG.md)
+[Mozaic manual](https://ruismaker.com/manuals/mozaic.pdf) · [AUM guide](https://www.kymatica.com/aum/help) · [Version history](CHANGELOG.md)
 
-[Report an issue](https://github.com/Marcos-A/drone-keys/issues) with your device, firmware, host, channel routing and steps to reproduce the problem. For stuck notes, include the target, playing mode and header readout.
+[Report an issue](https://github.com/Marcos-A/drone-keys/issues) with your device, firmware, host, routing and the steps that cause the problem. For stuck notes, include the target, the mode and the header readout.
 
-**License** — No license has been specified. Please contact the maintainer before redistributing or adapting the script.
+**License:** none specified yet. Please contact the maintainer before redistributing or adapting the script.
