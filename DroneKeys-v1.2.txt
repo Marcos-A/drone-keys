@@ -9,7 +9,7 @@ duplicate, shared note, or HW IN OFF). It is historical, not a velocity setting.
 Knob header: HW ON/OFF and IN VEL/FIX VEL modes.
 T Oct = independent touchscreen octave; F Oct = follows incoming note octave.
 The knob shows the pads' range: Oct C2-B2 (Fol C2-B2 when following).
-White/purple: natural/sharp notes. Green: sounding. Yellow: hardware key down.
+Beige/lavender: natural/sharp notes. Yellow: hardware key down.
 Pad illumination still indicates sounding notes, not physical key state.
 SHIFT > HW MONITOR: read-only chromatic display of last hardware note octave,
 last pitch, velocity, total physically down notes. Yellow/lit = down, magenta = last released.
