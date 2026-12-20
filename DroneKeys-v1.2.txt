@@ -8,6 +8,7 @@ the last incoming Note On; -- means no new Note On was sent (e.g. latch off,
 duplicate, shared note, or HW IN OFF). It is historical, not a velocity setting.
 Knob header: HW ON/OFF and IN VEL/FIX VEL modes.
 T Oct = independent touchscreen octave; F Oct = follows incoming note octave.
+The knob shows the pads' range, e.g. T Oct: C2-B2.
 White/purple: natural/sharp notes. Green: sounding. Yellow: hardware key down.
 Pad illumination still indicates sounding notes, not physical key state.
 SHIFT > HW MONITOR: read-only chromatic display of last hardware note octave,
@@ -20,7 +21,7 @@ Lit (white): sounding on the selected target. Magenta, tagged (C3 [T2]): soundin
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
 START C (the default) or START F, the first note pad (F suits keyboards that start on F, like the FM-1).
-With START F the pads run from the F below to E, and T Oct names the octave of their C.
+With START F the pads run from F to the E above (F3-E4: the FM-1's first 12 keys).
 Main pads: six notes a row, then OCT - / OCT + (top) and HOLD / ALL OFF (bottom).
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
@@ -377,7 +378,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
 
 // The main page's pads: dkPadKey[pad] -> key (0-11 the notes from the first, 12-15
 // the controls), dkKeyPad[key] -> pad, dkPadBase the first note's semitone from the
-// octave's C: 0 (C to B), or -7 (START F: F below to E, so T Oct names the pads' C).
+// octave's C: 0 (C to B), or 5 (START F: F to the E above, as the FM-1's keys).
 @SetPadMap
   // Six notes a row: top pads 0-5 the first six, 6 OCT -, 7 OCT +;
   // bottom pads 8-13 the next six, 14 HOLD/PLAY, 15 ALL OFF.
@@ -390,7 +391,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   dkPadKey[14] = 14
   dkPadKey[15] = 15
   if dkPadLay = 1
-    dkPadBase = -7
+    dkPadBase = 5
   else
     dkPadBase = 0
   endif
@@ -752,10 +753,18 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   LabelPad dkKeyPad[12], {OCT -}
   LabelPad dkKeyPad[13], {OCT +}
   LabelPad dkKeyPad[15], {ALL OFF}
+  // The knob names the pads' range (C2-B2, F3-E4), not a bare octave number.
+  dkRangeLo = ((dkOct + 1) * 12) + dkPadBase
+  dkRangeHi = dkRangeLo + 11
+  if dkRangeHi > 127
+    dkRangeHi = 127
+  endif
+  dkRangeLoOct = (RoundDown (dkRangeLo / 12)) - 1
+  dkRangeHiOct = (RoundDown (dkRangeHi / 12)) - 1
   if dkFollow
-    LabelKnob 0, {F Oct: }, dkOct
+    LabelKnob 0, {F Oct: }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
   else
-    LabelKnob 0, {T Oct: }, dkOct
+    LabelKnob 0, {T Oct: }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
   endif
   LabelKnob 1, {Fix V: }, dkVel
   LabelKnob 2, {Target: }, dkTarget+1

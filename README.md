@@ -50,10 +50,9 @@ START C   C   C#  D   D#  E   F    OCT-  OCT+
 
 START F   F   F#  G   G#  A   A#   OCT-  OCT+
           B   C   C#  D   D#  E    HOLD  ALL OFF
-          (the F below the C, up to E)
 ```
 
-**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1. Either way, **T Oct** names the octave of the C on the pads: with T Oct 3, START C shows C3 to B3 and START F shows F2 to E3.
+**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1: at its normal octave, the pads show its first 12 keys (F3–E4). The **T Oct** knob shows the pads’ range, for example `T Oct: C2-B2` or `T Oct: F3-E4`.
 
 | Pad | What it does |
 | --- | --- |
@@ -64,7 +63,7 @@ START F   F   F#  G   G#  A   A#   OCT-  OCT+
 
 | Knob | What it sets | Starts at |
 | --- | --- | --- |
-| **T Oct** (or **F Oct**) | The pads’ octave | 2 |
+| **T Oct** (or **F Oct**) | The pads’ range | C2–B2 |
 | **Fix V** | Velocity of touch notes, and of keyboard notes with **FIXED VEL** | 100 |
 | **Target** | The selected target (MIDI channel) | 1 |
 | **HOLD / PLAY** | The selected target’s mode | HOLD |
