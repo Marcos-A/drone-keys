@@ -30,7 +30,7 @@ Standalone Mozaic is useful for editing and saving presets. Use an AUv3 MIDI hos
 
 ## Playing live
 
-Each of the 16 possible targets has its own MIDI channel, held notes and playing mode. Switching targets or octaves leaves existing layers intact. In **PLAY**, releasing a key sends Note Off to the instrument where you started the note, even after switching targets.
+Each of the 16 possible targets has its own MIDI channel, held notes and playing mode. The pads show the selected target’s notes in green; a note sounding on another target takes another colour and names that target, for example **C3 T2**. Switching targets or octaves leaves existing layers intact. In **PLAY**, releasing a key sends Note Off to the instrument where you started the note, even after switching targets.
 
 | On the main keyboard | What happens |
 | --- | --- |
@@ -143,6 +143,7 @@ Open **SHIFT → HW MONITOR** for a read-only view of the last note’s octave, 
 | White / lavender | Natural notes and information / sharp notes |
 | Yellow | A hardware key is down. On the main keyboard, illumination still shows whether the note is active. |
 | Green | Active note on the selected target |
+| Colour 6 with **T2**, **T3**… | Active note on another target, the lowest one holding it |
 | Light blue | Performance and configuration controls |
 | Red | Release and panic controls |
 | Magenta | Last played note after release in the hardware monitor |

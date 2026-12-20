@@ -5,6 +5,7 @@
 - Learn six more MIDI CC actions: HOLD and PLAY set the selected target’s mode, TGT + and TGT − step through the targets, OCT + and OCT − move the touch octave.
 - CC SETUP shows the ten actions on three pages, the most used first; **PAGE** steps through them.
 - **PADS FM-1** in settings lays the touch pads out like the FM-1’s keys, from F, with sharps above naturals. **PADS C-B**, the default, keeps the row from C.
+- Notes sounding on other targets show on the pads in a colour of their own, with their target (for example **C3 T2**); the selected target’s notes stay green.
 - Projects saved with 1.1 keep their four mappings; the new actions start unmapped.
 
 ## 1.1.0

@@ -16,6 +16,7 @@ Monitor observes notes on configured input channel, even when HW IN is OFF.
 Actual physical switches, octave button presses and hardware parameters cannot be
 displayed unless the device transmits corresponding MIDI messages.
 Knobs: octave, fixed velocity, target MIDI channel, current target mode.
+Notes sounding on other targets show in colour 6 with their target (e.g. C3 T2).
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
 PADS C-B (12 pads in a row, the default) or PADS FM-1 (a piano from F like the
@@ -725,6 +726,21 @@ It follows notes, not octave-button presses; held notes remain unchanged.
       LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct
       if dkLit > 0
         ColorPad dkDraw, 3
+      elseif dkTotal > dkCount[dkTarget]
+        // Not on this target: the lowest other target holding it, in colour 6, named on the pad.
+        dkOther = -1
+        for dkOt = 0 to 15
+          if dkOther = -1 and dkCount[dkOt] > 0
+            dkOtState = GetNoteState dkOt, dkDisplayNote
+            if dkOtState > 0
+              dkOther = dkOt
+            endif
+          endif
+        endfor
+        if dkOther >= 0
+          ColorPad dkDraw, 6
+          LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct, { T}, dkOther+1
+        endif
       endif
       if dkPhysDown[dkDisplayNote]
         ColorPad dkDraw, 2
