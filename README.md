@@ -220,7 +220,8 @@ To learn one, tap the LEARN pad and give the knob **one click** in that directio
 | **Input and session tests in AUM (1.1)** | Hardware monitor, HW IN off, session save and restore, transport stop, incoming and fixed velocity. |
 | **Simulation (1.1)** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting, outside Mozaic. |
 | **CC Learn with an FM-1 (1.1)** | MODE, OFF, TARGET and PANIC learned from the FM-1’s knobs on the FMini-1 fork. |
-| **Still to verify (1.2)** | HOLD, PLAY, TGT ±, OCT ±, the three CC pages, **START F**, the T Oct range label, the new pad order and the other-target colours, on an iPad; other hosts and devices. |
+| **iPad tests in AUM (1.2)** | **START F** and **START C**, the new pad order, the range label (`Oct F3-E4`), the `T1 HOLD` label, other targets in magenta with all their tags (`[T2,3,4+]`); OCT ±, OFF / PANIC, TARGET and HOLD / PLAY learned from FM-1 knobs (BUTTON mode). |
+| **Still to verify (1.2)** | TGT ± and MODE from a learned control; other hosts and devices. |
 
 ## Resources and contributions
 
