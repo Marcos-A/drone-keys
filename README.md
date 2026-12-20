@@ -4,7 +4,7 @@
 
 **A MIDI performance keyboard for Mozaic on iPhone and iPad**
 
-[**Download v1.1**](https://github.com/Marcos-A/drone-keys/releases/download/v1.1.0/DroneKeys-v1.1.txt) · [Quick start](#quick-start) · [MIDI routing](#midi-routing) · [Hardware](#hardware-monitor) · [Changelog](CHANGELOG.md)
+[**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Quick start](#quick-start) · [MIDI routing](#midi-routing) · [Hardware](#hardware-monitor) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -19,7 +19,7 @@ Built for drone, dark ambient and experimental performance, it works equally wel
 ## Quick start
 
 1. Install [Mozaic Plugin Workshop](https://apps.apple.com/us/app/mozaic-plugin-workshop/id1457962653).
-2. Download [DroneKeys-v1.1.txt](https://github.com/Marcos-A/drone-keys/releases/download/v1.1.0/DroneKeys-v1.1.txt) or open the [script on GitHub](DroneKeys-v1.1.txt). Copy the entire file.
+2. Download [DroneKeys-v1.2.txt](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) or open the [script on GitHub](DroneKeys-v1.2.txt). Copy the entire file.
 3. Replace the contents of Mozaic’s **CODE** editor with the script and press **UPLOAD**. Save it as a Mozaic preset.
 4. In AUM or another compatible AUv3 MIDI host, load Mozaic on a MIDI channel and open the preset. Load a synth on an audio channel.
 5. Connect Mozaic’s MIDI output to the synth and let it receive on channel **1**.
@@ -50,7 +50,7 @@ Each of the 16 possible targets has its own MIDI channel, held notes and playing
 | Performance | Open the preset or press **SHIFT** from another screen | Play, change octave and switch targets. |
 | Settings | **SHIFT** from performance | Set **In Ch**, **Fix V** and **Tgts**. Choose hardware, velocity and octave modes. |
 | Hardware monitor | **SHIFT → HW MONITOR** | Inspect incoming keys without triggering notes from the display. |
-| CC setup | **SHIFT → CC SETUP** | Monitor control changes and assign hardware controls. |
+| CC setup | **SHIFT → CC SETUP** | Monitor control changes and assign hardware controls, on two pages of four actions. |
 
 **BACK** returns one level. The four screens use Mozaic’s built-in pad and knob layout.
 
@@ -142,16 +142,20 @@ Open **SHIFT → HW MONITOR** for a read-only view of the last note’s octave, 
 
 ## MIDI CC Learn
 
-Open **SHIFT → CC SETUP**. Enable **CC IN**, tap a Learn pad and move a control. Drone Keys remembers both the CC number and its MIDI channel. Assigning the same pair again moves it to the new action. Tap **CLR** under a mapping to remove it.
+Open **SHIFT → CC SETUP**. Enable **CC IN**, tap a Learn pad and move a control. Drone Keys remembers both the CC number and its MIDI channel. Assigning the same pair again moves it to the new action. Tap **CLR** under a mapping to remove it. **PAGE 1/2** switches between the two sets of four actions.
 
-| Learn pad | Action |
-| --- | --- |
-| **LEARN MODE** | Switch the selected target between HOLD and PLAY. |
-| **LEARN OFF** | Release the selected target. |
-| **LEARN TARGET** | Select a target across the control’s 0–127 range. |
-| **LEARN PANIC** | Release all targets. |
+| Page | Learn pad | Action |
+| --- | --- | --- |
+| 1 | **LEARN MODE** | Switch the selected target between HOLD and PLAY. |
+| 1 | **LEARN OFF** | Release the selected target. |
+| 1 | **LEARN TARGET** | Select a target across the control’s 0–127 range. |
+| 1 | **LEARN PANIC** | Release all targets. |
+| 2 | **LEARN TGT +** | Select the next target, up to **Tgts**. |
+| 2 | **LEARN TGT −** | Select the previous target, down to 1. |
+| 2 | **LEARN OCT +** | Raise the touch octave, up to 9. |
+| 2 | **LEARN OCT −** | Lower the touch octave, down to −1. |
 
-For MODE, OFF and PANIC, the value must cross from below 64 to 64 or higher. **CC IN** works independently of **HW IN**. The monitor listens on all channels. **NO CC YET** means no control change has arrived since loading, even if notes work normally.
+TARGET follows a fader or knob. Every other action is a button: it fires once each time the value crosses from below 64 to 64 or higher. With **FOLLOW OCT** on, the next hardware note moves the touch octave again, as it does after the **OCT** pads. **CC IN** works independently of **HW IN**. The monitor listens on all channels. **NO CC YET** means no control change has arrived since loading, even if notes work normally.
 
 ## FM-1 and RemoteFM1 in AUM
 
@@ -161,6 +165,24 @@ To use the FM-1 solely as a controller and avoid double audio, open **PRESET SET
 
 This particular firmware and device sent velocity 100 consistently. No outgoing CC messages were observed from its knobs. Other firmware may behave differently.
 
+### FM-1 knobs as CC controls
+
+The official FMini-1 sends no CCs from the FM-1’s knobs. A fork, [Marcos-A/fmini-1](https://github.com/Marcos-A/fmini-1/tree/fm1-knob-cc-out), adds two settings in **GLO → MIDI SETTINGS**:
+
+- **KNOB CC OUT**: OFF or a channel. KNOB 1–4 send CC 102–105.
+- **KNOB CC MODE**: each knob **SMOOTH** (a 0–127 value) or **BUTTON** (one press per click: CC 102–105 turning right, CC 106–109 turning left).
+
+A **BUTTON** knob gives two Drone Keys buttons, so each click fires its action once. For example:
+
+| FM-1 knob (BUTTON) | Turn right | Turn left |
+| --- | --- | --- |
+| KNOB 1 | TGT + | TGT − |
+| KNOB 2 | MODE | OFF |
+| KNOB 3 | OCT + | OCT − |
+| KNOB 4 | PANIC | — |
+
+To learn one, tap the Learn pad and give the knob a single click in that direction. Keep **TARGET** on a **SMOOTH** knob if you prefer sweeping through targets.
+
 ## Testing and compatibility
 
 | Evidence | Coverage |
@@ -168,7 +190,8 @@ This particular firmware and device sent velocity 100 consistently. No outgoing 
 | **Project owner’s iPad tests in AUM** | Touch and external notes together, HOLD and PLAY, multi-octave drones, independent and following octaves, per-target modes, switching targets with keys down, correct Note Off routing, selective release and global panic. |
 | **Input and session tests in AUM** | Hardware monitoring, disabling note input, session save and restore, and transport stop. AUM’s built-in keyboard supplied variable velocities for testing input detection and fixed override. |
 | **External simulation** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting. The simulation exercised the logic outside Mozaic. |
-| **Still to verify** | CC Learn with physical controllers, a final iPad interface check, other hosts and a broader range of devices and firmware. |
+| **CC Learn with an FM-1** | Version 1.1: MODE, OFF, TARGET and PANIC learned from the FM-1’s knobs over USB on the FMini-1 fork. |
+| **Still to verify** | Version 1.2’s TGT +/−, OCT +/− and second CC page on an iPad, other hosts and a broader range of devices and firmware. |
 
 ## Resources and contributions
 

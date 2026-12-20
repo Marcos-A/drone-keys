@@ -1,0 +1,798 @@
+@Description
+DRONE KEYS v1.2 - Performance keyboard + hardware monitor
+
+MAIN: 12 chromatic pads; OCT - / +; HOLD or PLAY; ALL OFF (current target).
+Pad header: target, active count (target / all), last incoming pitch, IN/OUT velocity,
+PRESSED/RELEASED. OUT shows the actual Note On velocity emitted in response to
+the last incoming Note On; -- means no new Note On was sent (e.g. latch off,
+duplicate, shared note, or HW IN OFF). It is historical, not a velocity setting.
+Knob header: HW ON/OFF and IN VEL/FIX VEL modes.
+T Oct = independent touchscreen octave; F Oct = follows incoming note octave.
+White/purple: natural/sharp notes. Green: sounding. Yellow: hardware key down.
+Pad illumination still indicates sounding notes, not physical key state.
+SHIFT > HW MONITOR: read-only chromatic display of last hardware note octave,
+last pitch, velocity, total physically down notes. Yellow/lit = down, magenta = last released.
+Monitor observes notes on configured input channel, even when HW IN is OFF.
+Actual physical switches, octave button presses and hardware parameters cannot be
+displayed unless the device transmits corresponding MIDI messages.
+Knobs: octave, fixed velocity, target MIDI channel, current target mode.
+SHIFT: settings page (tap SHIFT again, or BACK, to return).
+Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL.
+CC SETUP opens a separate MIDI Learn and monitoring page.
+CC IN can be enabled independently of hardware note input.
+Set input channel and number of targets with the settings knobs.
+Learn: tap a LEARN pad, then move or press a MIDI CC control. PAGE 1/2 switches
+between MODE / OFF / TARGET / PANIC and TGT + / TGT - / OCT + / OCT -.
+TARGET maps 0-127 across target channels. Every other action fires when the
+value rises from below 64 to 64 or more (a button press), once per press.
+TGT +/- step the target (1 to Tgts); OCT +/- step the touch octave (-1 to 9).
+Clear a mapping with its CLR pad. Unmapped CC messages are ignored.
+CC monitor shows incoming CCs on any channel. Each learned mapping remembers its channel.
+NO CC means no CC has arrived since loading; it does not mean note input is broken.
+
+Each target has its own held notes and HOLD/PLAY mode.
+Changing target or octave preserves active notes.
+ALL OFF only releases the selected target; PANIC ALL releases every target.
+Changing a target's mode releases that target's notes.
+Stopping the host releases all active notes. On reload, notes do not restart.
+
+For separate instances: route each one to its own instrument, use target 1.
+For one controller and several instruments: set the desired number of targets;
+route this MIDI output to each synth and filter each synth to its own MIDI channel.
+Default input channel 1, target 1, four targets, C2, HOLD, hardware velocity.
+External notes retain their incoming pitch. By default touch octave is independent.
+FOLLOW OCT moves the touch keyboard to the last accepted hardware note octave.
+It follows notes, not octave-button presses; held notes remain unchanged.
+@End
+
+@OnLoad
+  ShowLayout 2
+  SetShortName {DroneKeys}
+  if Unassigned dk11Init
+    dkOct = 2
+    dkVel = 100
+    dkTarget = 0
+    dkMax = 4
+    dkInputCh = 0
+    dkHwOn = YES
+    dkHwVel = YES
+    FillArray dkMode, 1, 16
+    FillArray dkMap, -1, 8
+    dk11Init = YES
+  endif
+
+  if Unassigned dk12Init
+    dkFollow = NO
+    dkCCOn = YES
+    // Upgrade existing mappings using their original input channel.
+    FillArray dkMapCh, dkInputCh, 8
+    dk12Init = YES
+  endif
+
+  if Unassigned dk13Init
+    // v1.2: four more actions (TGT +/-, OCT +/-), unmapped after an upgrade.
+    for dkI = 4 to 7
+      dkMap[dkI] = -1
+      dkMapCh[dkI] = dkInputCh
+    endfor
+    dk13Init = YES
+  endif
+
+  // Transient state: no silent/missing Note Ons after restoring a project.
+  ResetNoteStates
+  FillArray dkCount, 0, 16
+  FillArray dkTouchCh, -1, 12
+  FillArray dkTouchNote, -1, 12
+  FillArray dkHwTarget, -1, 128
+  FillArray dkPrevCC, 0, 8
+  dkCCPage = 0
+  dkTotal = 0
+  dkCfg = NO
+  dkLearn = -1
+  dkLastCC = -1
+  dkLastVal = 0
+  dkLastNote = -1
+  dkLastVel = 0
+  dkLastOut = -1
+  dkLastOct = -1
+  dkLastCCCh = -1
+  FillArray dkPhysDown, 0, 128
+  dkPhysCount = 0
+  Call @Draw
+@End
+
+// Touch keyboard
+@OnPadDown
+  dkPad = LastPad
+  if dkCfg = 1
+    Call @SettingsPad
+  elseif dkCfg = 2
+    Call @CCPad
+  elseif dkCfg = 3
+    if dkPad = 15
+      dkCfg = 1
+    endif
+  else
+    if dkPad < 12
+      dkNote = (dkOct + 1) * 12 + dkPad
+      if dkNote <= 127
+        dkWorkCh = dkTarget
+        dkWorkNote = dkNote
+        dkWorkVel = dkVel
+        if dkMode[dkTarget]
+          Call @ToggleNote
+        else
+          if dkTouchCh[dkPad] = -1
+            dkTouchCh[dkPad] = dkTarget
+            dkTouchNote[dkPad] = dkNote
+            dkOwner = 1
+            Call @StartOwner
+          endif
+        endif
+      endif
+    elseif dkPad = 12
+      if dkOct > -1
+        dkOct = dkOct - 1
+      endif
+    elseif dkPad = 13
+      if dkOct < 9
+        dkOct = dkOct + 1
+      endif
+    elseif dkPad = 14
+      Call @ToggleMode
+    elseif dkPad = 15
+      Call @TargetOff
+    endif
+  endif
+  Call @Draw
+@End
+
+@OnPadUp
+  dkPad = LastPad
+  if dkPad < 12
+    if dkTouchCh[dkPad] >= 0
+      dkWorkCh = dkTouchCh[dkPad]
+      dkWorkNote = dkTouchNote[dkPad]
+      dkTouchCh[dkPad] = -1
+      dkTouchNote[dkPad] = -1
+      dkOwner = 1
+      Call @EndOwner
+      Call @Draw
+    endif
+  endif
+@End
+
+// Incoming hardware MIDI. Only the configured input channel is accepted.
+@OnMidiNoteOn
+  if MIDIChannel = dkInputCh
+    if dkPhysDown[MIDINote] = 0
+      dkPhysDown[MIDINote] = 1
+      dkPhysCount = dkPhysCount + 1
+    endif
+    dkLastNote = MIDINote
+    dkLastVel = MIDIVelocity
+    dkLastOut = -1
+    dkLastOct = (RoundDown (MIDINote / 12)) - 1
+    if dkHwOn
+      if dkFollow
+        dkOct = dkLastOct
+      endif
+      dkNote = MIDINote
+      if dkHwTarget[dkNote] = -1
+        dkWorkCh = dkTarget
+        dkWorkNote = dkNote
+        dkWorkVel = dkVel
+        if dkHwVel
+          dkWorkVel = MIDIVelocity
+        endif
+        // Both existing note-on paths emit a new Note On only if the
+        // target/pitch state was previously off. Report actual emission,
+        // not an assumed output from the configured velocity.
+        dkReportState = GetNoteState dkWorkCh, dkWorkNote
+        if dkReportState = 0
+          dkLastOut = dkWorkVel
+        endif
+        if dkMode[dkTarget]
+          // -2 means key is physically down in latch mode.
+          dkHwTarget[dkNote] = -2
+          Call @ToggleNote
+        else
+          // Remember ORIGINAL target for Note Off, even after switching.
+          dkHwTarget[dkNote] = dkTarget
+          dkOwner = 2
+          Call @StartOwner
+        endif
+      endif
+    endif
+    Call @Draw
+  endif
+@End
+
+@OnMidiNoteOff
+  if MIDIChannel = dkInputCh
+    dkNote = MIDINote
+    if dkPhysDown[dkNote]
+      dkPhysDown[dkNote] = 0
+      dkPhysCount = dkPhysCount - 1
+    endif
+    if dkHwTarget[dkNote] >= 0
+      dkWorkCh = dkHwTarget[dkNote]
+      dkWorkNote = dkNote
+      dkOwner = 2
+      Call @EndOwner
+    endif
+    dkHwTarget[dkNote] = -1
+    Call @Draw
+  endif
+@End
+
+// Note states per (output channel, note):
+// 0 off; 1 touch; 2 hardware; 3 both momentary sources; 4 latched.
+@ToggleNote
+  dkState = GetNoteState dkWorkCh, dkWorkNote
+  if dkState = 0
+    SendMIDINoteOn dkWorkCh, dkWorkNote, dkWorkVel
+    SetNoteState dkWorkCh, dkWorkNote, 4
+    dkCount[dkWorkCh] = dkCount[dkWorkCh] + 1
+    dkTotal = dkTotal + 1
+  else
+    SendMIDINoteOff dkWorkCh, dkWorkNote, 0
+    SetNoteState dkWorkCh, dkWorkNote, 0
+    dkCount[dkWorkCh] = dkCount[dkWorkCh] - 1
+    dkTotal = dkTotal - 1
+  endif
+@End
+
+@StartOwner
+  dkState = GetNoteState dkWorkCh, dkWorkNote
+  if dkState = 0
+    SendMIDINoteOn dkWorkCh, dkWorkNote, dkWorkVel
+    SetNoteState dkWorkCh, dkWorkNote, dkOwner
+    dkCount[dkWorkCh] = dkCount[dkWorkCh] + 1
+    dkTotal = dkTotal + 1
+  elseif dkState = (3 - dkOwner)
+    SetNoteState dkWorkCh, dkWorkNote, 3
+  endif
+@End
+
+@EndOwner
+  dkState = GetNoteState dkWorkCh, dkWorkNote
+  if dkState = 3
+    SetNoteState dkWorkCh, dkWorkNote, (3 - dkOwner)
+  elseif dkState = dkOwner
+    SendMIDINoteOff dkWorkCh, dkWorkNote, 0
+    SetNoteState dkWorkCh, dkWorkNote, 0
+    dkCount[dkWorkCh] = dkCount[dkWorkCh] - 1
+    dkTotal = dkTotal - 1
+  endif
+@End
+
+@ToggleMode
+  dkRelCh = dkTarget
+  Call @ReleaseTarget
+  dkMode[dkTarget] = NOT dkMode[dkTarget]
+@End
+
+@TargetOff
+  dkRelCh = dkTarget
+  Call @ReleaseTarget
+  SendMIDICC dkRelCh, 64, 0
+  SendMIDICC dkRelCh, 123, 0
+@End
+
+@ReleaseTarget
+  if dkCount[dkRelCh] > 0
+    for dkRelN = 0 to 127
+      dkRelState = GetNoteState dkRelCh, dkRelN
+      if dkRelState > 0
+        SendMIDINoteOff dkRelCh, dkRelN, 0
+        SetNoteState dkRelCh, dkRelN, 0
+      endif
+    endfor
+    dkTotal = dkTotal - dkCount[dkRelCh]
+    dkCount[dkRelCh] = 0
+  endif
+  // Invalidate only physical presses assigned to this target.
+  for dkRelN = 0 to 127
+    if dkHwTarget[dkRelN] = dkRelCh
+      dkHwTarget[dkRelN] = -2
+    endif
+  endfor
+  for dkRelP = 0 to 11
+    if dkTouchCh[dkRelP] = dkRelCh
+      dkTouchCh[dkRelP] = -1
+      dkTouchNote[dkRelP] = -1
+    endif
+  endfor
+@End
+
+@ReleaseAll
+  for dkAllCh = 0 to 15
+    if dkCount[dkAllCh] > 0
+      dkRelCh = dkAllCh
+      Call @ReleaseTarget
+    endif
+  endfor
+@End
+
+@PanicAll
+  Call @ReleaseAll
+  for dkAllCh = 0 to (dkMax - 1)
+    SendMIDICC dkAllCh, 64, 0
+    SendMIDICC dkAllCh, 123, 0
+  endfor
+@End
+
+@ReleaseHardware
+  // Disarm HW only. Held drones and touchscreen-owned notes survive.
+  for dkHr = 0 to 127
+    if dkHwTarget[dkHr] >= 0
+      dkWorkCh = dkHwTarget[dkHr]
+      dkWorkNote = dkHr
+      dkOwner = 2
+      Call @EndOwner
+    endif
+    dkHwTarget[dkHr] = -1
+  endfor
+@End
+
+@OnHostStop
+  Call @ReleaseAll
+  Call @Draw
+@End
+
+// Main and settings controls
+@OnShiftDown
+  if dkCfg = 0
+    dkCfg = 1
+  else
+    dkCfg = 0
+  endif
+  dkLearn = -1
+  Call @Draw
+@End
+
+@SettingsPad
+  if dkPad = 0
+    if dkHwOn
+      Call @ReleaseHardware
+    endif
+    dkHwOn = NOT dkHwOn
+  elseif dkPad = 1
+    dkHwVel = NOT dkHwVel
+  elseif dkPad = 2
+    dkFollow = NOT dkFollow
+    if dkFollow and dkHwOn and dkLastNote >= 0
+      dkOct = dkLastOct
+    endif
+  elseif dkPad = 3
+    dkCfg = 2
+  elseif dkPad = 7
+    dkCfg = 3
+  elseif dkPad = 12
+    Call @TargetOff
+  elseif dkPad = 13
+    Call @PanicAll
+  elseif dkPad = 15
+    dkCfg = 0
+  endif
+@End
+
+@CCPad
+  if dkPad = 0
+    dkCCOn = NOT dkCCOn
+    FillArray dkPrevCC, 0, 8
+    dkLearn = -1
+  elseif dkPad = 1
+    dkCCPage = 1 - dkCCPage
+    dkLearn = -1
+  elseif dkPad = 3
+    dkLearn = -1
+  elseif dkPad >= 4 and dkPad <= 7
+    dkLearn = (dkCCPage * 4) + (dkPad - 4)
+  elseif dkPad >= 8 and dkPad <= 11
+    dkClear = (dkCCPage * 4) + (dkPad - 8)
+    dkMap[dkClear] = -1
+    dkPrevCC[dkClear] = 0
+    dkLearn = -1
+  elseif dkPad = 15
+    dkCfg = 1
+    dkLearn = -1
+  endif
+@End
+
+@OnKnobChange
+  dkKnob = LastKnob
+  dkValue = GetKnobValue dkKnob
+  if dkCfg = 1
+    if dkKnob = 0
+      dkNewInput = Round (TranslateScale dkValue, 0, 127, 0, 15)
+      if dkNewInput <> dkInputCh
+        Call @ReleaseHardware
+        dkInputCh = dkNewInput
+        dkLastNote = -1
+        dkLastVel = 0
+        dkLastOut = -1
+        dkLastOct = -1
+        FillArray dkPhysDown, 0, 128
+        dkPhysCount = 0
+      endif
+    elseif dkKnob = 1
+      dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
+    elseif dkKnob = 2
+      dkNewMax = Round (TranslateScale dkValue, 0, 127, 1, 16)
+      if dkNewMax < dkMax
+        for dkLimCh = dkNewMax to (dkMax - 1)
+          dkRelCh = dkLimCh
+          Call @ReleaseTarget
+        endfor
+      endif
+      dkMax = dkNewMax
+      if dkTarget >= dkMax
+        dkTarget = dkMax - 1
+      endif
+    endif
+  elseif dkCfg = 0
+    if dkKnob = 0
+      dkOct = Round (TranslateScale dkValue, 0, 127, -1, 9)
+    elseif dkKnob = 1
+      dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
+    elseif dkKnob = 2
+      if dkMax > 1
+        dkTarget = Round (TranslateScale dkValue, 0, 127, 0, (dkMax - 1))
+      endif
+    elseif dkKnob = 3
+      dkNewMode = dkValue >= 64
+      if dkNewMode <> dkMode[dkTarget]
+        Call @ToggleMode
+      endif
+    endif
+  endif
+  Call @Draw
+@End
+
+// MIDI Learn. Mapped CCs are consumed, not forwarded.
+@OnMidiCC
+  dkCC = MIDIByte2
+  dkCV = MIDIByte3
+  dkLastCC = dkCC
+  dkLastVal = dkCV
+  dkLastCCCh = MIDIChannel
+  if dkLearn >= 0
+    // One channel/CC pair can invoke only one action.
+    for dkLearnI = 0 to 7
+      if dkMap[dkLearnI] = dkCC and dkMapCh[dkLearnI] = MIDIChannel
+        dkMap[dkLearnI] = -1
+        dkPrevCC[dkLearnI] = 0
+      endif
+    endfor
+    dkMap[dkLearn] = dkCC
+    dkMapCh[dkLearn] = MIDIChannel
+    dkPrevCC[dkLearn] = dkCV
+    dkLearn = -1
+  elseif dkCCOn
+    dkHit = -1
+    for dkI = 0 to 7
+      if dkMap[dkI] = dkCC and dkMapCh[dkI] = MIDIChannel
+        dkHit = dkI
+      endif
+    endfor
+    if dkHit = 2
+      if dkMax > 1
+        dkTarget = Round (TranslateScale dkCV, 0, 127, 0, (dkMax - 1))
+      endif
+    elseif dkHit >= 0
+      if dkCV >= 64 and dkPrevCC[dkHit] < 64
+        Call @CCAction
+      endif
+      dkPrevCC[dkHit] = dkCV
+    endif
+  endif
+  Call @Draw
+@End
+
+// A learned button (dkHit): 0 MODE, 1 OFF, 3 PANIC, 4 TGT +, 5 TGT -, 6 OCT +, 7 OCT -.
+@CCAction
+  if dkHit = 0
+    Call @ToggleMode
+  elseif dkHit = 1
+    Call @TargetOff
+  elseif dkHit = 3
+    Call @PanicAll
+  elseif dkHit = 4
+    if dkTarget < (dkMax - 1)
+      dkTarget = dkTarget + 1
+    endif
+  elseif dkHit = 5
+    if dkTarget > 0
+      dkTarget = dkTarget - 1
+    endif
+  elseif dkHit = 6
+    if dkOct < 9
+      dkOct = dkOct + 1
+    endif
+  elseif dkHit = 7
+    if dkOct > -1
+      dkOct = dkOct - 1
+    endif
+  endif
+@End
+
+// UI
+@Draw
+  if dkCfg = 1
+    Call @DrawSettings
+  elseif dkCfg = 2
+    Call @DrawCC
+  elseif dkCfg = 3
+    Call @DrawMonitor
+  else
+    Call @DrawMain
+  endif
+@End
+
+@DrawMain
+  if dkHwOn
+    if dkHwVel
+      LabelKnobs {HW ON | IN VEL}
+    else
+      LabelKnobs {HW ON | FIX VEL}
+    endif
+  else
+    if dkHwVel
+      LabelKnobs {HW OFF | IN VEL}
+    else
+      LabelKnobs {HW OFF | FIX VEL}
+    endif
+  endif
+  // The pad header is much wider than the knob header in layout 2.
+  if dkLastNote >= 0
+    if dkPhysDown[dkLastNote]
+      if dkLastOut >= 0
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT }, dkLastOut, { PRESSED}
+      else
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT -- PRESSED}
+      endif
+    else
+      if dkLastOut >= 0
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT }, dkLastOut, { RELEASED}
+      else
+        LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW }, (NoteName dkLastNote, NO), dkLastOct, { IN }, dkLastVel, { OUT -- RELEASED}
+      endif
+    endif
+  else
+    LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW --}
+  endif
+  for dkDraw = 0 to 11
+    dkDisplayNote = (dkOct + 1) * 12 + dkDraw
+    Call @BaseColor
+    if dkDisplayNote <= 127
+      dkLit = GetNoteState dkTarget, dkDisplayNote
+      LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkOct
+      if dkLit > 0
+        ColorPad dkDraw, 3
+      endif
+      if dkPhysDown[dkDisplayNote]
+        ColorPad dkDraw, 2
+      endif
+      LatchPad dkDraw, (dkLit > 0)
+    else
+      LabelPad dkDraw, {--}
+      LatchPad dkDraw, NO
+    endif
+  endfor
+  ColorPad 12, 4
+  ColorPad 13, 4
+  ColorPad 14, 4
+  ColorPad 15, 1
+  LatchPad 12, NO
+  LatchPad 13, NO
+  LatchPad 15, NO
+  LabelPad 12, {OCT -}
+  LabelPad 13, {OCT +}
+  LabelPad 15, {ALL OFF}
+  if dkFollow
+    LabelKnob 0, {F Oct: }, dkOct
+  else
+    LabelKnob 0, {T Oct: }, dkOct
+  endif
+  LabelKnob 1, {Fix V: }, dkVel
+  LabelKnob 2, {Target: }, dkTarget+1
+  if dkMode[dkTarget]
+    LabelPad 14, {HOLD}
+    LabelKnob 3, {HOLD}
+    LatchPad 14, YES
+    SetKnobValue 3, 127
+  else
+    LabelPad 14, {PLAY}
+    LabelKnob 3, {PLAY}
+    LatchPad 14, NO
+    SetKnobValue 3, 0
+  endif
+  SetKnobValue 0, (TranslateScale dkOct, -1, 9, 0, 127)
+  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
+  if dkMax > 1
+    SetKnobValue 2, (TranslateScale dkTarget, 0, (dkMax - 1), 0, 127)
+  else
+    SetKnobValue 2, 0
+  endif
+@End
+
+@ClearPads
+  for dkDraw = 0 to 15
+    LatchPad dkDraw, NO
+    ColorPad dkDraw, 4
+    LabelPad dkDraw, { }
+  endfor
+@End
+
+@DrawSettings
+  LabelKnobs {Settings}
+  LabelPads {SHIFT: play | T}, dkTarget+1
+  Call @ClearPads
+  if dkHwOn
+    LabelPad 0, {HW IN ON}
+    LatchPad 0, YES
+  else
+    LabelPad 0, {HW IN OFF}
+  endif
+  if dkHwVel
+    LabelPad 1, {HW VEL}
+    LatchPad 1, YES
+  else
+    LabelPad 1, {FIXED VEL}
+  endif
+  if dkFollow
+    LabelPad 2, {FOLLOW OCT}
+    LatchPad 2, YES
+  else
+    LabelPad 2, {INDEP OCT}
+  endif
+  LabelPad 3, {CC SETUP}
+  ColorPad 3, 3
+  ColorPad 4, 0
+  ColorPad 5, 0
+  ColorPad 6, 0
+  if dkLastNote >= 0
+    LabelPad 4, {LAST }, (NoteName dkLastNote, NO), dkLastOct
+    LabelPad 5, {IN }, dkLastVel
+    LabelPad 6, {NOTE }, dkLastNote
+  else
+    LabelPad 4, {NO NOTE}
+    LabelPad 5, {IN --}
+    LabelPad 6, {NOTE --}
+  endif
+  LabelPad 7, {HW MONITOR}
+  ColorPad 7, 3
+  ColorPad 12, 1
+  LabelPad 12, {TARGET OFF}
+  ColorPad 13, 1
+  LabelPad 13, {PANIC ALL}
+  ColorPad 15, 3
+  LabelPad 15, {BACK}
+  LabelKnob 0, {In Ch: }, dkInputCh+1
+  LabelKnob 1, {Fix V: }, dkVel
+  LabelKnob 2, {Tgts: }, dkMax
+  LabelKnob 3, { }
+  SetKnobValue 0, (TranslateScale dkInputCh, 0, 15, 0, 127)
+  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
+  SetKnobValue 2, (TranslateScale dkMax, 1, 16, 0, 127)
+  SetKnobValue 3, 0
+@End
+
+@DrawCC
+  LabelKnobs {CC monitor}
+  if dkLearn >= 0
+    LabelPads {Move a CC control to learn}
+  else
+    LabelPads {Learn or clear a mapping | page }, dkCCPage+1, {/2}
+  endif
+  Call @ClearPads
+  if dkCCOn
+    LabelPad 0, {CC IN ON}
+    LatchPad 0, YES
+  else
+    LabelPad 0, {CC IN OFF}
+  endif
+  ColorPad 1, 3
+  LabelPad 1, {PAGE }, dkCCPage+1, {/2}
+  LabelPad 3, {CANCEL LEARN}
+  if dkCCPage = 0
+    LabelPad 4, {LEARN MODE}
+    LabelPad 5, {LEARN OFF}
+    LabelPad 6, {LEARN TARGET}
+    LabelPad 7, {LEARN PANIC}
+  else
+    LabelPad 4, {LEARN TGT +}
+    LabelPad 5, {LEARN TGT -}
+    LabelPad 6, {LEARN OCT +}
+    LabelPad 7, {LEARN OCT -}
+  endif
+  for dkDraw = 0 to 3
+    dkLabelPad = dkDraw + 8
+    dkMapI = (dkCCPage * 4) + dkDraw
+    if dkMap[dkMapI] >= 0
+      LabelPad dkLabelPad, {CLR }, dkMap[dkMapI], { CH}, dkMapCh[dkMapI]+1
+    else
+      LabelPad dkLabelPad, {UNMAPPED}
+    endif
+    if dkLearn = dkMapI
+      LatchPad (dkDraw + 4), YES
+    endif
+  endfor
+  ColorPad 12, 0
+  ColorPad 13, 0
+  if dkLastCC >= 0
+    LabelPad 12, {CC }, dkLastCC, { : }, dkLastVal
+    LabelPad 13, {CH }, dkLastCCCh+1
+  else
+    LabelPad 12, {NO CC YET}
+    LabelPad 13, {CH --}
+  endif
+  ColorPad 15, 3
+  LabelPad 15, {BACK}
+  for dkDraw = 0 to 3
+    LabelKnob dkDraw, { }
+    SetKnobValue dkDraw, 0
+  endfor
+@End
+
+@BaseColor
+  // Natural notes white; accidental notes lavender.
+  ColorPad dkDraw, 0
+  if dkDraw = 1 or dkDraw = 3 or dkDraw = 6 or dkDraw = 8 or dkDraw = 10
+    ColorPad dkDraw, 5
+  endif
+@End
+
+@DrawMonitor
+  LabelKnobs {HW Ch }, dkInputCh+1
+  if dkLastOut >= 0
+    LabelPads {Keys pressed: }, dkPhysCount, { | Last OUT }, dkLastOut, { | Monitor}
+  else
+    LabelPads {Keys pressed: }, dkPhysCount, { | Last OUT -- | Monitor}
+  endif
+  Call @ClearPads
+  for dkDraw = 0 to 11
+    Call @BaseColor
+    if dkLastNote >= 0
+      dkDisplayNote = (dkLastOct + 1) * 12 + dkDraw
+      if dkDisplayNote <= 127
+        LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkLastOct
+        if dkDisplayNote = dkLastNote
+          ColorPad dkDraw, 7
+        endif
+        if dkPhysDown[dkDisplayNote]
+          ColorPad dkDraw, 2
+          LatchPad dkDraw, YES
+        endif
+      else
+        LabelPad dkDraw, {--}
+      endif
+    else
+      LabelPad dkDraw, {--}
+    endif
+  endfor
+  ColorPad 12, 0
+  ColorPad 13, 0
+  ColorPad 14, 0
+  if dkLastNote >= 0
+    LabelPad 12, {LAST }, (NoteName dkLastNote, NO), dkLastOct
+    LabelPad 13, {IN }, dkLastVel
+    if dkPhysDown[dkLastNote]
+      LabelPad 14, {PRESSED}
+    else
+      LabelPad 14, {RELEASED}
+    endif
+  else
+    LabelPad 12, {NO NOTE}
+    LabelPad 13, {IN --}
+    LabelPad 14, {KEY --}
+  endif
+  ColorPad 15, 3
+  LabelPad 15, {BACK}
+  for dkDraw = 0 to 3
+    LabelKnob dkDraw, { }
+    SetKnobValue dkDraw, 0
+  endfor
+@End
