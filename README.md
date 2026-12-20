@@ -215,7 +215,7 @@ The FM-1 is a small keyboard with knobs. With the [FMini-1](https://ruppert.gith
 
 ### The FM-1’s knobs as controls
 
-The official FMini-1 does not send MIDI from its knobs. The [FMini-1 fork](https://github.com/Marcos-A/fmini-1/tree/marcos) adds two settings in **GLO → MIDI SETTINGS**:
+The official FMini-1 does not send MIDI from its knobs. [FMini-1 Plus](https://github.com/Marcos-A/fmini-1/releases/latest), an unofficial edition of FMini-1, adds two settings in **GLO → MIDI SETTINGS**:
 
 | FM-1 setting | Choices |
 | --- | --- |
@@ -223,7 +223,7 @@ The official FMini-1 does not send MIDI from its knobs. The [FMini-1 fork](https
 | **KNOB CC MODE** | For each of KNOB 1–4: **SMOOTH** (a position, 0–127, on CC 102–105) or **BUTTON** (one press per click: CC 102–105 turning right, CC 106–109 turning left) |
 
 > [!NOTE]
-> The fork has no ready-made download yet: it has to be built from its source code.
+> To install FMini-1 Plus, download `fmini-1-fm1-2.6.8-plus.1.fwsc` from its [release page](https://github.com/Marcos-A/fmini-1/releases/latest) and flash it with M-Flasher, as with the official FMini-1.
 
 A **BUTTON** knob gives you two buttons, one per direction. A layout that works well, with all four knobs on BUTTON:
 
