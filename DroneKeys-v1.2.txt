@@ -17,7 +17,10 @@ Actual physical switches, octave button presses and hardware parameters cannot b
 displayed unless the device transmits corresponding MIDI messages.
 Knobs: octave, fixed velocity, target MIDI channel, current target mode.
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
-Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL.
+Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
+PADS C-B (12 pads in a row, the default) or PADS FM-1 (a piano from F like the
+FM-1's keys: naturals on the bottom row, sharps above; OCT -, OCT +, HOLD and
+ALL OFF fill the gaps and the last column).
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
 Set input channel and number of targets with the settings knobs.
@@ -80,6 +83,12 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dk13Init = YES
   endif
 
+  if Unassigned dk16Init
+    // v1.2: the main page's pads, 0 C-B (as before), 1 the FM-1's layout.
+    dkPadLay = 0
+    dk16Init = YES
+  endif
+
   if Unassigned dk14Init
     // v1.2: HOLD and PLAY, unmapped after an upgrade.
     for dkI = 8 to 9
@@ -97,6 +106,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   FillArray dkHwTarget, -1, 128
   FillArray dkPrevCC, 0, 10
   dkCCPage = 0
+  Call @SetPadMap
   // CC SETUP: the action of each page slot (3 pages of 4), -1 empty.
   // Actions: 0 MODE, 1 OFF, 2 TARGET, 3 PANIC, 4 TGT +, 5 TGT -, 6 OCT +, 7 OCT -, 8 HOLD, 9 PLAY.
   dkPageAct[0] = 8
@@ -138,8 +148,10 @@ It follows notes, not octave-button presses; held notes remain unchanged.
       dkCfg = 1
     endif
   else
-    if dkPad < 12
-      dkNote = (dkOct + 1) * 12 + dkPad
+    // dkKey: 0-11 the notes from the layout's first, 12 OCT -, 13 OCT +, 14 HOLD/PLAY, 15 ALL OFF.
+    dkKey = dkPadKey[dkPad]
+    if dkKey < 12
+      dkNote = ((dkOct + 1) * 12) + dkPadBase + dkKey
       if dkNote <= 127
         dkWorkCh = dkTarget
         dkWorkNote = dkNote
@@ -147,25 +159,25 @@ It follows notes, not octave-button presses; held notes remain unchanged.
         if dkMode[dkTarget]
           Call @ToggleNote
         else
-          if dkTouchCh[dkPad] = -1
-            dkTouchCh[dkPad] = dkTarget
-            dkTouchNote[dkPad] = dkNote
+          if dkTouchCh[dkKey] = -1
+            dkTouchCh[dkKey] = dkTarget
+            dkTouchNote[dkKey] = dkNote
             dkOwner = 1
             Call @StartOwner
           endif
         endif
       endif
-    elseif dkPad = 12
+    elseif dkKey = 12
       if dkOct > -1
         dkOct = dkOct - 1
       endif
-    elseif dkPad = 13
+    elseif dkKey = 13
       if dkOct < 9
         dkOct = dkOct + 1
       endif
-    elseif dkPad = 14
+    elseif dkKey = 14
       Call @ToggleMode
-    elseif dkPad = 15
+    elseif dkKey = 15
       Call @TargetOff
     endif
   endif
@@ -174,12 +186,13 @@ It follows notes, not octave-button presses; held notes remain unchanged.
 
 @OnPadUp
   dkPad = LastPad
-  if dkPad < 12
-    if dkTouchCh[dkPad] >= 0
-      dkWorkCh = dkTouchCh[dkPad]
-      dkWorkNote = dkTouchNote[dkPad]
-      dkTouchCh[dkPad] = -1
-      dkTouchNote[dkPad] = -1
+  dkKey = dkPadKey[dkPad]
+  if dkKey < 12
+    if dkTouchCh[dkKey] >= 0
+      dkWorkCh = dkTouchCh[dkKey]
+      dkWorkNote = dkTouchNote[dkKey]
+      dkTouchCh[dkKey] = -1
+      dkTouchNote[dkKey] = -1
       dkOwner = 1
       Call @EndOwner
       Call @Draw
@@ -200,7 +213,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dkLastOct = (RoundDown (MIDINote / 12)) - 1
     if dkHwOn
       if dkFollow
-        dkOct = dkLastOct
+        Call @FollowOct
       endif
       dkNote = MIDINote
       if dkHwTarget[dkNote] = -1
@@ -361,6 +374,65 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   endfor
 @End
 
+// The main page's pads: dkPadKey[pad] -> key (0-11 the notes from the first, 12-15
+// the controls), dkKeyPad[key] -> pad, dkPadBase the first note's semitone (C 0, F 5).
+@SetPadMap
+  if dkPadLay = 1
+    // FM-1: F G A B C D E on the bottom row, F# G# A# C# D# above their naturals.
+    dkPadBase = 5
+    dkPadKey[0] = 1
+    dkPadKey[1] = 3
+    dkPadKey[2] = 5
+    dkPadKey[3] = 12
+    dkPadKey[4] = 8
+    dkPadKey[5] = 10
+    dkPadKey[6] = 13
+    dkPadKey[7] = 14
+    dkPadKey[8] = 0
+    dkPadKey[9] = 2
+    dkPadKey[10] = 4
+    dkPadKey[11] = 6
+    dkPadKey[12] = 7
+    dkPadKey[13] = 9
+    dkPadKey[14] = 11
+    dkPadKey[15] = 15
+  else
+    dkPadBase = 0
+    for dkPm = 0 to 15
+      dkPadKey[dkPm] = dkPm
+    endfor
+  endif
+  for dkPm = 0 to 15
+    dkPk = dkPadKey[dkPm]
+    dkKeyPad[dkPk] = dkPm
+  endfor
+@End
+
+// FOLLOW OCT: the touch octave whose pads hold the last hardware note.
+@FollowOct
+  dkOct = (RoundDown ((dkLastNote - dkPadBase) / 12)) - 1
+  if dkOct < -1
+    dkOct = -1
+  endif
+  if dkOct > 9
+    dkOct = 9
+  endif
+@End
+
+// Touch notes held in PLAY end before the pads change meaning.
+@ReleaseTouch
+  for dkRt = 0 to 11
+    if dkTouchCh[dkRt] >= 0
+      dkWorkCh = dkTouchCh[dkRt]
+      dkWorkNote = dkTouchNote[dkRt]
+      dkTouchCh[dkRt] = -1
+      dkTouchNote[dkRt] = -1
+      dkOwner = 1
+      Call @EndOwner
+    endif
+  endfor
+@End
+
 @OnHostStop
   Call @ReleaseAll
   Call @Draw
@@ -388,12 +460,19 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   elseif dkPad = 2
     dkFollow = NOT dkFollow
     if dkFollow and dkHwOn and dkLastNote >= 0
-      dkOct = dkLastOct
+      Call @FollowOct
     endif
   elseif dkPad = 3
     dkCfg = 2
   elseif dkPad = 7
     dkCfg = 3
+  elseif dkPad = 8
+    Call @ReleaseTouch
+    dkPadLay = 1 - dkPadLay
+    Call @SetPadMap
+    if dkFollow and dkHwOn and dkLastNote >= 0
+      Call @FollowOct
+    endif
   elseif dkPad = 12
     Call @TargetOff
   elseif dkPad = 13
@@ -631,12 +710,19 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   else
     LabelPads {T}, dkTarget+1, { | Active }, dkCount[dkTarget], {/}, dkTotal, { | HW --}
   endif
-  for dkDraw = 0 to 11
-    dkDisplayNote = (dkOct + 1) * 12 + dkDraw
-    Call @BaseColor
+  for dkKeyD = 0 to 11
+    dkDraw = dkKeyPad[dkKeyD]
+    dkDisplayNote = ((dkOct + 1) * 12) + dkPadBase + dkKeyD
+    // Natural notes white; accidental notes lavender.
+    dkPc = dkDisplayNote - ((RoundDown (dkDisplayNote / 12)) * 12)
+    ColorPad dkDraw, 0
+    if dkPc = 1 or dkPc = 3 or dkPc = 6 or dkPc = 8 or dkPc = 10
+      ColorPad dkDraw, 5
+    endif
     if dkDisplayNote <= 127
       dkLit = GetNoteState dkTarget, dkDisplayNote
-      LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkOct
+      dkPadOct = (RoundDown (dkDisplayNote / 12)) - 1
+      LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct
       if dkLit > 0
         ColorPad dkDraw, 3
       endif
@@ -649,16 +735,16 @@ It follows notes, not octave-button presses; held notes remain unchanged.
       LatchPad dkDraw, NO
     endif
   endfor
-  ColorPad 12, 4
-  ColorPad 13, 4
-  ColorPad 14, 4
-  ColorPad 15, 1
-  LatchPad 12, NO
-  LatchPad 13, NO
-  LatchPad 15, NO
-  LabelPad 12, {OCT -}
-  LabelPad 13, {OCT +}
-  LabelPad 15, {ALL OFF}
+  ColorPad dkKeyPad[12], 4
+  ColorPad dkKeyPad[13], 4
+  ColorPad dkKeyPad[14], 4
+  ColorPad dkKeyPad[15], 1
+  LatchPad dkKeyPad[12], NO
+  LatchPad dkKeyPad[13], NO
+  LatchPad dkKeyPad[15], NO
+  LabelPad dkKeyPad[12], {OCT -}
+  LabelPad dkKeyPad[13], {OCT +}
+  LabelPad dkKeyPad[15], {ALL OFF}
   if dkFollow
     LabelKnob 0, {F Oct: }, dkOct
   else
@@ -667,14 +753,14 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   LabelKnob 1, {Fix V: }, dkVel
   LabelKnob 2, {Target: }, dkTarget+1
   if dkMode[dkTarget]
-    LabelPad 14, {HOLD}
+    LabelPad dkKeyPad[14], {HOLD}
     LabelKnob 3, {HOLD}
-    LatchPad 14, YES
+    LatchPad dkKeyPad[14], YES
     SetKnobValue 3, 127
   else
-    LabelPad 14, {PLAY}
+    LabelPad dkKeyPad[14], {PLAY}
     LabelKnob 3, {PLAY}
-    LatchPad 14, NO
+    LatchPad dkKeyPad[14], NO
     SetKnobValue 3, 0
   endif
   SetKnobValue 0, (TranslateScale dkOct, -1, 9, 0, 127)
@@ -732,6 +818,13 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   endif
   LabelPad 7, {HW MONITOR}
   ColorPad 7, 3
+  ColorPad 8, 3
+  if dkPadLay = 1
+    LabelPad 8, {PADS FM-1}
+    LatchPad 8, YES
+  else
+    LabelPad 8, {PADS C-B}
+  endif
   ColorPad 12, 1
   LabelPad 12, {TARGET OFF}
   ColorPad 13, 1

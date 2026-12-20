@@ -48,7 +48,7 @@ Each of the 16 possible targets has its own MIDI channel, held notes and playing
 | Screen | How to get there | What you can do |
 | --- | --- | --- |
 | Performance | Open the preset or press **SHIFT** from another screen | Play, change octave and switch targets. |
-| Settings | **SHIFT** from performance | Set **In Ch**, **Fix V** and **Tgts**. Choose hardware, velocity and octave modes. |
+| Settings | **SHIFT** from performance | Set **In Ch**, **Fix V** and **Tgts**. Choose hardware, velocity, octave and pad layout modes. |
 | Hardware monitor | **SHIFT → HW MONITOR** | Inspect incoming keys without triggering notes from the display. |
 | CC setup | **SHIFT → CC SETUP** | Monitor control changes and assign hardware controls, on three pages of actions. |
 
@@ -62,6 +62,13 @@ Each of the 16 possible targets has its own MIDI channel, held notes and playing
 | **Fix V** | Velocity for touch and optional hardware override, 1–127 | 100 |
 | **Target** | Output channel, from 1 through the configured target count | 1 of 4 |
 | **HOLD / PLAY** | Mode for the current target | HOLD |
+
+**PADS C-B** (the default) lays out the 12 notes in a row from C. **PADS FM-1** arranges them like the FM-1’s keys, from F: naturals on the bottom row, sharps above them, and **OCT −**, **OCT +**, **HOLD/PLAY** and **ALL OFF** in the gaps and the last column.
+
+```text
+PADS FM-1   F#  G#  A#  OCT-  C#  D#  OCT+  HOLD
+            F   G   A   B     C   D   E     ALL OFF
+```
 
 In settings, **INDEP OCT** keeps the touchscreen in your chosen register. **FOLLOW OCT** moves it to the octave of the incoming note when **HW IN** is on. Playing B3 then C4 can shift the display. External pitches stay unchanged.
 
@@ -182,6 +189,8 @@ A **BUTTON** knob gives two Drone Keys buttons, so each click fires its action o
 | KNOB 2 | HOLD | PLAY |
 | KNOB 3 | PANIC | OFF |
 | KNOB 4 | OCT + | OCT − |
+
+Choose **PADS FM-1** in settings so the touch pads match the FM-1’s keys. The FM-1’s keys start on F, so C is its 8th key; use its **OCT −** to reach the C below.
 
 To learn one, tap the Learn pad and give the knob a single click in that direction. Keep **TARGET** on a **SMOOTH** knob if you prefer sweeping through targets.
 
