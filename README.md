@@ -199,6 +199,8 @@ A **BUTTON** knob is two Drone Keys buttons, one per direction. A layout that wo
 
 To learn one, tap the LEARN pad and give the knob **one click** in that direction. For **TARGET** (choosing by position), use a **SMOOTH** knob instead.
 
+**A knob action works once, then stops?** That knob is in **SMOOTH** on the FM-1 (GLO → MIDI SETTINGS → KNOB CC MODE): it fires only when its value passes 64 upwards, and it never sends the left-turn CC. Set it to **BUTTON**.
+
 > [!TIP]
 > AUM’s **Settings → Mic & Speaker → Output Route** set to the iPad’s speakers avoided the latency heard over AirPlay with the FM-1 connected.
 
