@@ -4,7 +4,7 @@
 
 **A MIDI keyboard that holds notes for you, for Mozaic on iPad and iPhone**
 
-[**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Install](#install) · [First sound](#your-first-sound) · [Main screen](#the-main-screen) · [Targets](#targets-several-synths-at-once) · [CC Learn](#control-it-from-knobs-and-buttons-cc-learn) · [FM-1](#using-an-m-vave-fm-1) · [Problems](#troubleshooting) · [Changelog](CHANGELOG.md)
+[**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Install](#install) · [First sound](#your-first-sound) · [Main screen](#the-main-screen) · [Targets](#targets-several-synths-at-once) · [CC Learn](#control-it-from-knobs-and-buttons-cc-learn) · [FM-1](#using-an-m-vave-fm-1) · [Saving](#saving-your-setup) · [Problems](#troubleshooting) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -186,6 +186,7 @@ You can also load one Mozaic per synth, each with its own Drone Keys on target 1
 2. Open **Settings → CC SETUP** and check that **CC IN ON** is lit.
 3. Tap a **LEARN** pad, then move the knob or press the button. The pad below it shows what was learned, for example `CLR 102 CH 1`.
 4. Tap that **CLR** pad to forget it. **PAGE** shows the next four actions.
+5. **Save** when you’re done (see [Saving your setup](#saving-your-setup)), so you never have to learn them again.
 
 | Page | Action | What it does |
 | --- | --- | --- |
@@ -236,6 +237,20 @@ A **BUTTON** knob gives you two buttons, one per direction. A layout that works 
 
 To learn one, tap the **LEARN** pad and give the knob **one click** in that direction. For **TARGET**, which follows a position, set that knob to **SMOOTH** instead.
 
+## Saving your setup
+
+You don’t need to set things up again every time. Save once, and Drone Keys remembers its settings and learned controls:
+
+| Save | What it keeps | Open it next time |
+| --- | --- | --- |
+| **The AUM session** | Everything: Drone Keys with its settings and learned controls, your synths and the MIDI routing | Open the session in AUM |
+| **The Mozaic preset** (**SAVE** at the top of Mozaic) | Drone Keys’ settings and learned controls | **PRESETS** in any Mozaic |
+
+- Anything you change **after** the last save is lost if you close without saving again.
+- A new, empty Mozaic with the script pasted in starts from scratch: open your saved preset or session instead.
+- Notes don’t restart when you open a session: start your drones again.
+- The FM-1’s own settings (KNOB CC OUT, KNOB CC MODE) are stored on the FM-1 and survive a restart.
+
 ## Troubleshooting
 
 | Problem | What to check |
@@ -247,13 +262,13 @@ To learn one, tap the **LEARN** pad and give the knob **one click** in that dire
 | **A learned control does nothing** | CC SETUP’s bottom pads show it arriving, and **CC IN** is on. HOLD and PLAY do nothing on a target already in that mode. |
 | **A FM-1 knob action works once, then stops** | That knob is on **SMOOTH**. Set it to **BUTTON** in GLO → MIDI SETTINGS → KNOB CC MODE. |
 | **The FM-1’s keys don’t match the pads** | Choose **START F** in settings, or turn **Oct** to **F3–E4**. |
+| **My learned controls are gone** | They were learned after the last save, or Drone Keys was pasted into a new Mozaic. Open your saved preset or session; see [Saving your setup](#saving-your-setup). |
 | **A note won’t stop** | **ALL OFF** stops the selected target; **PANIC ALL** (settings) stops everything. Stopping AUM’s transport stops every note too. |
 | **Delay in the sound over AirPlay** | In AUM’s settings, send the output to the device’s speakers or a wired interface. |
 
 ## Good to know
 
 - Switching **HOLD / PLAY** stops that target’s notes.
-- Saved AUM sessions and Mozaic presets keep your settings and learned controls, but notes do not restart when you open them.
 - Effects with long tails keep sounding after the notes stop.
 - A keyboard’s octave buttons send no MIDI: Drone Keys only sees the change when you play the next note.
 
