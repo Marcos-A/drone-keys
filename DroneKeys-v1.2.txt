@@ -17,7 +17,7 @@ Monitor observes notes on configured input channel, even when HW IN is OFF.
 Actual physical switches, octave button presses and hardware parameters cannot be
 displayed unless the device transmits corresponding MIDI messages.
 Knobs: octave, fixed velocity, target MIDI channel, current target mode.
-Lit (white): sounding on the selected target. Magenta, tagged (C3 [T2]): sounding on another target.
+Lit (white): sounding on the selected target. Magenta, tagged (C3 [T2,4]): sounding on other targets.
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
 START C (the default) or START F, the first note pad (F suits keyboards that start on F, like the FM-1).
@@ -722,20 +722,37 @@ It follows notes, not octave-button presses; held notes remain unchanged.
       LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct
       if dkLit > 0
         ColorPad dkDraw, 3
-      elseif dkTotal > dkCount[dkTarget]
-        // Not on this target: the lowest other target holding it, in magenta (7), named on the pad.
-        dkOther = -1
+      endif
+      if dkTotal > dkCount[dkTarget]
+        // The other targets holding this note, named on the pad: up to three, then +.
+        // Not on this target: magenta (7); on this one too: it stays lit.
+        dkOn = 0
         for dkOt = 0 to 15
-          if dkOther = -1 and dkCount[dkOt] > 0
+          if dkOt <> dkTarget and dkCount[dkOt] > 0
             dkOtState = GetNoteState dkOt, dkDisplayNote
             if dkOtState > 0
-              dkOther = dkOt
+              if dkOn = 0
+                dkO1 = dkOt + 1
+              elseif dkOn = 1
+                dkO2 = dkOt + 1
+              elseif dkOn = 2
+                dkO3 = dkOt + 1
+              endif
+              dkOn = dkOn + 1
             endif
           endif
         endfor
-        if dkOther >= 0
+        if dkOn > 0 and dkLit = 0
           ColorPad dkDraw, 7
-          LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct, { [T}, dkOther+1, {]}
+        endif
+        if dkOn = 1
+          LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct, { [T}, dkO1, {]}
+        elseif dkOn = 2
+          LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct, { [T}, dkO1, {,}, dkO2, {]}
+        elseif dkOn = 3
+          LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct, { [T}, dkO1, {,}, dkO2, {,}, dkO3, {]}
+        elseif dkOn > 3
+          LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct, { [T}, dkO1, {,}, dkO2, {,}, dkO3, {+]}
         endif
       endif
       if dkPhysDown[dkDisplayNote]

@@ -8,7 +8,7 @@
 - **START F** in settings starts the pads at F, like the FM-1’s keys, and jumps to F3-E4; **START C** is the default.
 - The HOLD/PLAY knob names its target (**T2 HOLD**): each target has its own mode.
 - The **T Oct** knob shows the pads’ range (for example **Oct C2-B2**, **Oct F3-E4**; **Fol** when it follows incoming notes) instead of an octave number.
-- Notes sounding on other targets show on the pads in magenta, with their target (for example **C3 [T2]**); the selected target’s notes stay lit.
+- Notes sounding on other targets show on the pads in magenta, with every target playing them (for example **C3 [T2]**, **C3 [T2,4]**; past three, **+**); the selected target’s notes stay lit and get the tag too.
 - Projects saved with 1.1 keep their four mappings; the new actions start unmapped.
 
 ## 1.1.0
