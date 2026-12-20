@@ -20,6 +20,7 @@ Notes sounding on other targets show in colour 6 with their target (e.g. C3 T2).
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
 START C (the default) or START F, the first note pad (F suits keyboards that start on F, like the FM-1).
+With START F the pads run from the F below to E, and T Oct names the octave of their C.
 Main pads: six notes a row, then OCT - / OCT + (top) and HOLD / ALL OFF (bottom).
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
@@ -152,7 +153,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dkKey = dkPadKey[dkPad]
     if dkKey < 12
       dkNote = ((dkOct + 1) * 12) + dkPadBase + dkKey
-      if dkNote <= 127
+      if dkNote >= 0 and dkNote <= 127
         dkWorkCh = dkTarget
         dkWorkNote = dkNote
         dkWorkVel = dkVel
@@ -375,8 +376,8 @@ It follows notes, not octave-button presses; held notes remain unchanged.
 @End
 
 // The main page's pads: dkPadKey[pad] -> key (0-11 the notes from the first, 12-15
-// the controls), dkKeyPad[key] -> pad, dkPadBase the first note's semitone (C 0, F 5,
-// the FM-1's lowest key).
+// the controls), dkKeyPad[key] -> pad, dkPadBase the first note's semitone from the
+// octave's C: 0 (C to B), or -7 (START F: F below to E, so T Oct names the pads' C).
 @SetPadMap
   // Six notes a row: top pads 0-5 the first six, 6 OCT -, 7 OCT +;
   // bottom pads 8-13 the next six, 14 HOLD/PLAY, 15 ALL OFF.
@@ -389,7 +390,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   dkPadKey[14] = 14
   dkPadKey[15] = 15
   if dkPadLay = 1
-    dkPadBase = 5
+    dkPadBase = -7
   else
     dkPadBase = 0
   endif
@@ -705,12 +706,12 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dkDraw = dkKeyPad[dkKeyD]
     dkDisplayNote = ((dkOct + 1) * 12) + dkPadBase + dkKeyD
     // Natural notes white; accidental notes lavender.
-    dkPc = dkDisplayNote - ((RoundDown (dkDisplayNote / 12)) * 12)
+    dkPc = (dkDisplayNote + 12) - ((RoundDown ((dkDisplayNote + 12) / 12)) * 12)
     ColorPad dkDraw, 0
     if dkPc = 1 or dkPc = 3 or dkPc = 6 or dkPc = 8 or dkPc = 10
       ColorPad dkDraw, 5
     endif
-    if dkDisplayNote <= 127
+    if dkDisplayNote >= 0 and dkDisplayNote <= 127
       dkLit = GetNoteState dkTarget, dkDisplayNote
       dkPadOct = (RoundDown (dkDisplayNote / 12)) - 1
       LabelPad dkDraw, (NoteName dkDisplayNote, NO), dkPadOct

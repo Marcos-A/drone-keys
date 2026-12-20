@@ -50,9 +50,10 @@ START C   C   C#  D   D#  E   F    OCT-  OCT+
 
 START F   F   F#  G   G#  A   A#   OCT-  OCT+
           B   C   C#  D   D#  E    HOLD  ALL OFF
+          (the F below the C, up to E)
 ```
 
-**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1.
+**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1. Either way, **T Oct** names the octave of the C on the pads: with T Oct 3, START C shows C3 to B3 and START F shows F2 to E3.
 
 | Pad | What it does |
 | --- | --- |
