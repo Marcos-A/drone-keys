@@ -41,7 +41,7 @@ Each of the 16 possible targets has its own MIDI channel, held notes and playing
 | **SHIFT → PANIC ALL** | Release all targets and reset sustain on every configured channel. |
 
 > [!IMPORTANT]
-> Switching **HOLD / PLAY** releases the selected target’s notes. Stopping the host transport releases all active notes. Saved sessions restore settings without restarting drones. Long effect tails can continue after release.
+> Switching **HOLD / PLAY** releases the selected target’s notes. A HOLD or PLAY control on a target already in that mode changes nothing. Stopping the host transport releases all active notes. Saved sessions restore settings without restarting drones. Long effect tails can continue after release.
 
 ### Four screens
 
@@ -50,7 +50,7 @@ Each of the 16 possible targets has its own MIDI channel, held notes and playing
 | Performance | Open the preset or press **SHIFT** from another screen | Play, change octave and switch targets. |
 | Settings | **SHIFT** from performance | Set **In Ch**, **Fix V** and **Tgts**. Choose hardware, velocity and octave modes. |
 | Hardware monitor | **SHIFT → HW MONITOR** | Inspect incoming keys without triggering notes from the display. |
-| CC setup | **SHIFT → CC SETUP** | Monitor control changes and assign hardware controls, on two pages of four actions. |
+| CC setup | **SHIFT → CC SETUP** | Monitor control changes and assign hardware controls, on three pages of actions. |
 
 **BACK** returns one level. The four screens use Mozaic’s built-in pad and knob layout.
 
@@ -142,18 +142,20 @@ Open **SHIFT → HW MONITOR** for a read-only view of the last note’s octave, 
 
 ## MIDI CC Learn
 
-Open **SHIFT → CC SETUP**. Enable **CC IN**, tap a Learn pad and move a control. Drone Keys remembers both the CC number and its MIDI channel. Assigning the same pair again moves it to the new action. Tap **CLR** under a mapping to remove it. **PAGE 1/2** switches between the two sets of four actions.
+Open **SHIFT → CC SETUP**. Enable **CC IN**, tap a Learn pad and move a control. Drone Keys remembers both the CC number and its MIDI channel. Assigning the same pair again moves it to the new action. Tap **CLR** under a mapping to remove it. **PAGE** steps through the three pages of actions.
 
 | Page | Learn pad | Action |
 | --- | --- | --- |
-| 1 | **LEARN MODE** | Switch the selected target between HOLD and PLAY. |
+| 1 | **LEARN HOLD** | Put the selected target in HOLD. |
+| 1 | **LEARN PLAY** | Put the selected target in PLAY. |
 | 1 | **LEARN OFF** | Release the selected target. |
-| 1 | **LEARN TARGET** | Select a target across the control’s 0–127 range. |
 | 1 | **LEARN PANIC** | Release all targets. |
+| 2 | **LEARN TARGET** | Select a target across the control’s 0–127 range. |
 | 2 | **LEARN TGT +** | Select the next target, up to **Tgts**. |
 | 2 | **LEARN TGT −** | Select the previous target, down to 1. |
-| 2 | **LEARN OCT +** | Raise the touch octave, up to 9. |
-| 2 | **LEARN OCT −** | Lower the touch octave, down to −1. |
+| 2 | **LEARN MODE** | Switch the selected target between HOLD and PLAY. |
+| 3 | **LEARN OCT +** | Raise the touch octave, up to 9. |
+| 3 | **LEARN OCT −** | Lower the touch octave, down to −1. |
 
 TARGET follows a fader or knob. Every other action is a button: it fires once each time the value crosses from below 64 to 64 or higher. With **FOLLOW OCT** on, the next hardware note moves the touch octave again, as it does after the **OCT** pads. **CC IN** works independently of **HW IN**. The monitor listens on all channels. **NO CC YET** means no control change has arrived since loading, even if notes work normally.
 
@@ -177,9 +179,9 @@ A **BUTTON** knob gives two Drone Keys buttons, so each click fires its action o
 | FM-1 knob (BUTTON) | Turn right | Turn left |
 | --- | --- | --- |
 | KNOB 1 | TGT + | TGT − |
-| KNOB 2 | MODE | OFF |
-| KNOB 3 | OCT + | OCT − |
-| KNOB 4 | PANIC | — |
+| KNOB 2 | HOLD | PLAY |
+| KNOB 3 | PANIC | OFF |
+| KNOB 4 | OCT + | OCT − |
 
 To learn one, tap the Learn pad and give the knob a single click in that direction. Keep **TARGET** on a **SMOOTH** knob if you prefer sweeping through targets.
 

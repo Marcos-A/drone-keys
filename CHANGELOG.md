@@ -2,8 +2,8 @@
 
 ## 1.2.0
 
-- Learn four more MIDI CC actions: TGT + and TGT − step through the targets, OCT + and OCT − move the touch octave.
-- CC SETUP shows the eight actions on two pages; **PAGE 1/2** switches between them.
+- Learn six more MIDI CC actions: HOLD and PLAY set the selected target’s mode, TGT + and TGT − step through the targets, OCT + and OCT − move the touch octave.
+- CC SETUP shows the ten actions on three pages, the most used first; **PAGE** steps through them.
 - Projects saved with 1.1 keep their four mappings; the new actions start unmapped.
 
 ## 1.1.0

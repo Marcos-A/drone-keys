@@ -21,10 +21,12 @@ Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL.
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
 Set input channel and number of targets with the settings knobs.
-Learn: tap a LEARN pad, then move or press a MIDI CC control. PAGE 1/2 switches
-between MODE / OFF / TARGET / PANIC and TGT + / TGT - / OCT + / OCT -.
+Learn: tap a LEARN pad, then move or press a MIDI CC control. PAGE n/3 shows
+page 1 HOLD / PLAY / OFF / PANIC, page 2 TARGET / TGT + / TGT - / MODE,
+page 3 OCT + / OCT -.
 TARGET maps 0-127 across target channels. Every other action fires when the
 value rises from below 64 to 64 or more (a button press), once per press.
+HOLD and PLAY set the current target's mode; MODE switches it.
 TGT +/- step the target (1 to Tgts); OCT +/- step the touch octave (-1 to 9).
 Clear a mapping with its CLR pad. Unmapped CC messages are ignored.
 CC monitor shows incoming CCs on any channel. Each learned mapping remembers its channel.
@@ -57,7 +59,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dkHwOn = YES
     dkHwVel = YES
     FillArray dkMode, 1, 16
-    FillArray dkMap, -1, 8
+    FillArray dkMap, -1, 10
     dk11Init = YES
   endif
 
@@ -65,7 +67,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dkFollow = NO
     dkCCOn = YES
     // Upgrade existing mappings using their original input channel.
-    FillArray dkMapCh, dkInputCh, 8
+    FillArray dkMapCh, dkInputCh, 10
     dk12Init = YES
   endif
 
@@ -78,14 +80,37 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dk13Init = YES
   endif
 
+  if Unassigned dk14Init
+    // v1.2: HOLD and PLAY, unmapped after an upgrade.
+    for dkI = 8 to 9
+      dkMap[dkI] = -1
+      dkMapCh[dkI] = dkInputCh
+    endfor
+    dk14Init = YES
+  endif
+
   // Transient state: no silent/missing Note Ons after restoring a project.
   ResetNoteStates
   FillArray dkCount, 0, 16
   FillArray dkTouchCh, -1, 12
   FillArray dkTouchNote, -1, 12
   FillArray dkHwTarget, -1, 128
-  FillArray dkPrevCC, 0, 8
+  FillArray dkPrevCC, 0, 10
   dkCCPage = 0
+  // CC SETUP: the action of each page slot (3 pages of 4), -1 empty.
+  // Actions: 0 MODE, 1 OFF, 2 TARGET, 3 PANIC, 4 TGT +, 5 TGT -, 6 OCT +, 7 OCT -, 8 HOLD, 9 PLAY.
+  dkPageAct[0] = 8
+  dkPageAct[1] = 9
+  dkPageAct[2] = 1
+  dkPageAct[3] = 3
+  dkPageAct[4] = 2
+  dkPageAct[5] = 4
+  dkPageAct[6] = 5
+  dkPageAct[7] = 0
+  dkPageAct[8] = 6
+  dkPageAct[9] = 7
+  dkPageAct[10] = -1
+  dkPageAct[11] = -1
   dkTotal = 0
   dkCfg = NO
   dkLearn = -1
@@ -108,43 +133,35 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     Call @SettingsPad
   elseif dkCfg = 2
     Call @CCPad
-  elseif dkCfg = 3
-    if dkPad = 15
-      dkCfg = 1
+  if dkPad = 0
+    dkCCOn = NOT dkCCOn
+    FillArray dkPrevCC, 0, 10
+    dkLearn = -1
+  elseif dkPad = 1
+    if dkCCPage >= 2
+      dkCCPage = 0
+    else
+      dkCCPage = dkCCPage + 1
     endif
-  else
-    if dkPad < 12
-      dkNote = (dkOct + 1) * 12 + dkPad
-      if dkNote <= 127
-        dkWorkCh = dkTarget
-        dkWorkNote = dkNote
-        dkWorkVel = dkVel
-        if dkMode[dkTarget]
-          Call @ToggleNote
-        else
-          if dkTouchCh[dkPad] = -1
-            dkTouchCh[dkPad] = dkTarget
-            dkTouchNote[dkPad] = dkNote
-            dkOwner = 1
-            Call @StartOwner
-          endif
-        endif
-      endif
-    elseif dkPad = 12
-      if dkOct > -1
-        dkOct = dkOct - 1
-      endif
-    elseif dkPad = 13
-      if dkOct < 9
-        dkOct = dkOct + 1
-      endif
-    elseif dkPad = 14
-      Call @ToggleMode
-    elseif dkPad = 15
-      Call @TargetOff
+    dkLearn = -1
+  elseif dkPad = 3
+    dkLearn = -1
+  elseif dkPad >= 4 and dkPad <= 7
+    dkSlotAct = dkPageAct[(dkCCPage * 4) + (dkPad - 4)]
+    if dkSlotAct >= 0
+      dkLearn = dkSlotAct
     endif
+  elseif dkPad >= 8 and dkPad <= 11
+    dkClear = dkPageAct[(dkCCPage * 4) + (dkPad - 8)]
+    if dkClear >= 0
+      dkMap[dkClear] = -1
+      dkPrevCC[dkClear] = 0
+    endif
+    dkLearn = -1
+  elseif dkPad = 15
+    dkCfg = 1
+    dkLearn = -1
   endif
-  Call @Draw
 @End
 
 @OnPadUp
@@ -460,7 +477,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   dkLastCCCh = MIDIChannel
   if dkLearn >= 0
     // One channel/CC pair can invoke only one action.
-    for dkLearnI = 0 to 7
+    for dkLearnI = 0 to 9
       if dkMap[dkLearnI] = dkCC and dkMapCh[dkLearnI] = MIDIChannel
         dkMap[dkLearnI] = -1
         dkPrevCC[dkLearnI] = 0
@@ -472,7 +489,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     dkLearn = -1
   elseif dkCCOn
     dkHit = -1
-    for dkI = 0 to 7
+    for dkI = 0 to 9
       if dkMap[dkI] = dkCC and dkMapCh[dkI] = MIDIChannel
         dkHit = dkI
       endif
@@ -491,7 +508,8 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   Call @Draw
 @End
 
-// A learned button (dkHit): 0 MODE, 1 OFF, 3 PANIC, 4 TGT +, 5 TGT -, 6 OCT +, 7 OCT -.
+// A learned button (dkHit): 0 MODE, 1 OFF, 3 PANIC, 4 TGT +, 5 TGT -, 6 OCT +, 7 OCT -,
+// 8 HOLD, 9 PLAY (a target already in that mode keeps its notes).
 @CCAction
   if dkHit = 0
     Call @ToggleMode
@@ -515,6 +533,39 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     if dkOct > -1
       dkOct = dkOct - 1
     endif
+  elseif dkHit = 8
+    if dkMode[dkTarget] = NO
+      Call @ToggleMode
+    endif
+  elseif dkHit = 9
+    if dkMode[dkTarget]
+      Call @ToggleMode
+    endif
+  endif
+@End
+
+// The Learn pad dkLblPad named for action dkLblAct.
+@LearnLabel
+  if dkLblAct = 0
+    LabelPad dkLblPad, {LEARN MODE}
+  elseif dkLblAct = 1
+    LabelPad dkLblPad, {LEARN OFF}
+  elseif dkLblAct = 2
+    LabelPad dkLblPad, {LEARN TARGET}
+  elseif dkLblAct = 3
+    LabelPad dkLblPad, {LEARN PANIC}
+  elseif dkLblAct = 4
+    LabelPad dkLblPad, {LEARN TGT +}
+  elseif dkLblAct = 5
+    LabelPad dkLblPad, {LEARN TGT -}
+  elseif dkLblAct = 6
+    LabelPad dkLblPad, {LEARN OCT +}
+  elseif dkLblAct = 7
+    LabelPad dkLblPad, {LEARN OCT -}
+  elseif dkLblAct = 8
+    LabelPad dkLblPad, {LEARN HOLD}
+  elseif dkLblAct = 9
+    LabelPad dkLblPad, {LEARN PLAY}
   endif
 @End
 
@@ -685,7 +736,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   if dkLearn >= 0
     LabelPads {Move a CC control to learn}
   else
-    LabelPads {Learn or clear a mapping | page }, dkCCPage+1, {/2}
+    LabelPads {Learn or clear a mapping | page }, dkCCPage+1, {/3}
   endif
   Call @ClearPads
   if dkCCOn
@@ -695,29 +746,23 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     LabelPad 0, {CC IN OFF}
   endif
   ColorPad 1, 3
-  LabelPad 1, {PAGE }, dkCCPage+1, {/2}
+  LabelPad 1, {PAGE }, dkCCPage+1, {/3}
   LabelPad 3, {CANCEL LEARN}
-  if dkCCPage = 0
-    LabelPad 4, {LEARN MODE}
-    LabelPad 5, {LEARN OFF}
-    LabelPad 6, {LEARN TARGET}
-    LabelPad 7, {LEARN PANIC}
-  else
-    LabelPad 4, {LEARN TGT +}
-    LabelPad 5, {LEARN TGT -}
-    LabelPad 6, {LEARN OCT +}
-    LabelPad 7, {LEARN OCT -}
-  endif
   for dkDraw = 0 to 3
-    dkLabelPad = dkDraw + 8
-    dkMapI = (dkCCPage * 4) + dkDraw
-    if dkMap[dkMapI] >= 0
-      LabelPad dkLabelPad, {CLR }, dkMap[dkMapI], { CH}, dkMapCh[dkMapI]+1
-    else
-      LabelPad dkLabelPad, {UNMAPPED}
-    endif
-    if dkLearn = dkMapI
-      LatchPad (dkDraw + 4), YES
+    dkMapI = dkPageAct[(dkCCPage * 4) + dkDraw]
+    if dkMapI >= 0
+      dkLblPad = dkDraw + 4
+      dkLblAct = dkMapI
+      Call @LearnLabel
+      dkLabelPad = dkDraw + 8
+      if dkMap[dkMapI] >= 0
+        LabelPad dkLabelPad, {CLR }, dkMap[dkMapI], { CH}, dkMapCh[dkMapI]+1
+      else
+        LabelPad dkLabelPad, {UNMAPPED}
+      endif
+      if dkLearn = dkMapI
+        LatchPad (dkDraw + 4), YES
+      endif
     endif
   endfor
   ColorPad 12, 0
