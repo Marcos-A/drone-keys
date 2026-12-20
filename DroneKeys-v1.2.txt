@@ -19,7 +19,7 @@ Knobs: octave, fixed velocity, target MIDI channel, current target mode.
 Notes sounding on other targets show in colour 6 with their target (e.g. C3 T2).
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
-PADS FROM C (the default) or PADS FROM F (as the FM-1's keys start).
+START C (the default) or START F, the first note pad (F suits keyboards that start on F, like the FM-1).
 Main pads: six notes a row, then OCT - / OCT + (top) and HOLD / ALL OFF (bottom).
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
@@ -826,10 +826,10 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   ColorPad 7, 3
   ColorPad 8, 3
   if dkPadLay = 1
-    LabelPad 8, {PADS FROM F}
+    LabelPad 8, {START F}
     LatchPad 8, YES
   else
-    LabelPad 8, {PADS FROM C}
+    LabelPad 8, {START C}
   endif
   ColorPad 12, 1
   LabelPad 12, {TARGET OFF}

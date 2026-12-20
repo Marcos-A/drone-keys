@@ -45,14 +45,14 @@ Built for drone, dark ambient and experimental performance: slow soundscapes, in
 Twelve notes, six a row, with the controls at the end of each row:
 
 ```text
-PADS FROM C   C   C#  D   D#  E   F    OCT-  OCT+
-              F#  G   G#  A   A#  B    HOLD  ALL OFF
+START C   C   C#  D   D#  E   F    OCT-  OCT+
+          F#  G   G#  A   A#  B    HOLD  ALL OFF
 
-PADS FROM F   F   F#  G   G#  A   A#   OCT-  OCT+
-              B   C   C#  D   D#  E    HOLD  ALL OFF
+START F   F   F#  G   G#  A   A#   OCT-  OCT+
+          B   C   C#  D   D#  E    HOLD  ALL OFF
 ```
 
-**PADS FROM C** is the default. **PADS FROM F** (in settings) starts at F, like the FM-1’s keys.
+**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1.
 
 | Pad | What it does |
 | --- | --- |
@@ -99,7 +99,7 @@ T1 | Active 2/5 | HW B3 IN 100 OUT 40 PRESSED
 | **HW IN** | ON: your keyboard plays notes. OFF: it is only monitored. |
 | **HW VEL / FIXED VEL** | Keyboard notes keep their velocity, or use **Fix V**. |
 | **INDEP OCT / FOLLOW OCT** | The pads stay in their octave, or jump to the octave of the last keyboard note. |
-| **PADS FROM C / PADS FROM F** | Where the note pads start. |
+| **START C / START F** | Where the note pads start. |
 | **TARGET OFF / PANIC ALL** | Stop the selected target / stop every target. |
 | **In Ch** knob | The MIDI channel your keyboard sends on (1–16). |
 | **Fix V** knob | Fixed velocity (1–127). |
@@ -177,7 +177,7 @@ The FM-1 works as a keyboard for Drone Keys over USB-C (tested with FMini-1 v2.6
 
 1. **Silence the FM-1** if you only want it as a controller: in FMini-1’s **PRESET SETTINGS**, set **VOLUME** to **0** and save that preset.
 2. **Route it:** in AUM, connect the FM-1’s MIDI to Mozaic only.
-3. **Match the pads:** in Drone Keys’ settings, choose **PADS FROM F**. The FM-1’s keys start on F, so its C is the 8th key; press its **OCT −** to reach a lower C.
+3. **Match the pads:** in Drone Keys’ settings, choose **START F**. The FM-1’s keys start on F, so its C is the 8th key; press its **OCT −** to reach a lower C.
 
 ### Knobs as controls
 
@@ -218,7 +218,7 @@ To learn one, tap the LEARN pad and give the knob **one click** in that directio
 | **Input and session tests in AUM (1.1)** | Hardware monitor, HW IN off, session save and restore, transport stop, incoming and fixed velocity. |
 | **Simulation (1.1)** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting, outside Mozaic. |
 | **CC Learn with an FM-1 (1.1)** | MODE, OFF, TARGET and PANIC learned from the FM-1’s knobs on the FMini-1 fork. |
-| **Still to verify (1.2)** | HOLD, PLAY, TGT ±, OCT ±, the three CC pages, **PADS FROM F**, the new pad order and the other-target colours, on an iPad; other hosts and devices. |
+| **Still to verify (1.2)** | HOLD, PLAY, TGT ±, OCT ±, the three CC pages, **START F**, the new pad order and the other-target colours, on an iPad; other hosts and devices. |
 
 ## Resources and contributions
 
