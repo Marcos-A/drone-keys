@@ -52,7 +52,7 @@ START F   F   F#  G   G#  A   A#   OCT-  OCT+
           B   C   C#  D   D#  E    HOLD  ALL OFF
 ```
 
-**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1: at its normal octave, the pads show its first 12 keys (F3–E4). The **T Oct** knob shows the pads’ range, for example `Oct C2-B2` or `Oct F3-E4` (`Fol F3-E4` when it follows incoming notes).
+**START C** is the default. **START F** (in settings) starts at F, for keyboards whose lowest key is F, such as the FM-1: choosing it jumps to **Oct F3-E4**, the FM-1’s first 12 keys at its normal octave. The **T Oct** knob shows the pads’ range, for example `Oct C2-B2` or `Oct F3-E4` (`Fol F3-E4` when it follows incoming notes).
 
 | Pad | What it does |
 | --- | --- |
@@ -177,7 +177,7 @@ The FM-1 works as a keyboard for Drone Keys over USB-C (tested with FMini-1 v2.6
 
 1. **Silence the FM-1** if you only want it as a controller: in FMini-1’s **PRESET SETTINGS**, set **VOLUME** to **0** and save that preset.
 2. **Route it:** in AUM, connect the FM-1’s MIDI to Mozaic only.
-3. **Match the pads:** in Drone Keys’ settings, choose **START F**, then turn **T Oct** until it reads **Oct F3-E4**. The pads now mirror the FM-1’s first 12 keys at its normal octave: its first C lights the C4 pad.
+3. **Match the pads:** in Drone Keys’ settings, choose **START F**: the knob jumps to **Oct F3-E4**. The pads now mirror the FM-1’s first 12 keys at its normal octave: its first C lights the C4 pad.
 
 ### Knobs as controls
 

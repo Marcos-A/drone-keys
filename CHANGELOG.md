@@ -5,7 +5,7 @@
 - Learn six more MIDI CC actions: HOLD and PLAY set the selected target’s mode, TGT + and TGT − step through the targets, OCT + and OCT − move the touch octave.
 - CC SETUP shows the ten actions on three pages, the most used first; **PAGE** steps through them.
 - The main page shows six notes a row, with OCT − / OCT + at the end of the top row and HOLD / ALL OFF at the end of the bottom row.
-- **START F** in settings starts the pads at F, like the FM-1’s keys; **START C** is the default.
+- **START F** in settings starts the pads at F, like the FM-1’s keys, and jumps to F3-E4; **START C** is the default.
 - The **T Oct** knob shows the pads’ range (for example **Oct C2-B2**, **Oct F3-E4**; **Fol** when it follows incoming notes) instead of an octave number.
 - Notes sounding on other targets show on the pads in magenta, with their target (for example **C3 [T2]**); the selected target’s notes stay lit.
 - Projects saved with 1.1 keep their four mappings; the new actions start unmapped.

@@ -21,7 +21,7 @@ Lit (white): sounding on the selected target. Magenta, tagged (C3 [T2]): soundin
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
 START C (the default) or START F, the first note pad (F suits keyboards that start on F, like the FM-1).
-With START F the pads run from F to the E above (F3-E4: the FM-1's first 12 keys).
+With START F the pads run from F to the E above; choosing it jumps to F3-E4 (the FM-1's first 12 keys).
 Main pads: six notes a row, then OCT - / OCT + (top) and HOLD / ALL OFF (bottom).
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
@@ -463,6 +463,10 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     Call @ReleaseTouch
     dkPadLay = 1 - dkPadLay
     Call @SetPadMap
+    // START F jumps to F3-E4: the FM-1's first 12 keys at its normal octave.
+    if dkPadLay = 1
+      dkOct = 3
+    endif
     if dkFollow and dkHwOn and dkLastNote >= 0
       Call @FollowOct
     endif
