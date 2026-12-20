@@ -73,9 +73,9 @@ START F   F   F#  G   G#  A   A#   OCT-  OCT+
 
 | Colour | Meaning |
 | --- | --- |
-| White / lavender | A natural / a sharp, not sounding |
-| Green | Sounding on the selected target |
-| Another colour, labelled **T2**, **T3**… | Sounding on another target (the lowest one, if several) |
+| Beige / lavender | A natural / a sharp, not sounding |
+| White (lit) | Sounding on the selected target |
+| Magenta, labelled **T1**, **T2**… | Sounding on another target (the lowest one, if several) |
 | Yellow | The key is held down on your MIDI keyboard |
 | Light blue / red | Controls / stop and panic |
 
@@ -108,7 +108,7 @@ T1 | Active 2/5 | HW B3 IN 100 OUT 40 PRESSED
 
 ### Hardware monitor
 
-A read-only view of your keyboard: the last note, its velocity and how many keys are down. It works even with **HW IN** off. Yellow pads are keys held down; magenta is the last key released.
+A read-only view of your keyboard: the last note, its velocity and how many keys are down. It works even with **HW IN** off. Yellow pads are keys held down; magenta marks the last key released.
 
 ## Targets
 

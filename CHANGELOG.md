@@ -6,7 +6,7 @@
 - CC SETUP shows the ten actions on three pages, the most used first; **PAGE** steps through them.
 - The main page shows six notes a row, with OCT − / OCT + at the end of the top row and HOLD / ALL OFF at the end of the bottom row.
 - **START F** in settings starts the pads at F, like the FM-1’s keys; **START C** is the default.
-- Notes sounding on other targets show on the pads in a colour of their own, with their target (for example **C3 T2**); the selected target’s notes stay green.
+- Notes sounding on other targets show on the pads in magenta, with their target (for example **C3 T2**); the selected target’s notes stay lit.
 - Projects saved with 1.1 keep their four mappings; the new actions start unmapped.
 
 ## 1.1.0
