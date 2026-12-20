@@ -75,7 +75,7 @@ START F   F   F#  G   G#  A   A#   OCT-  OCT+
 | --- | --- |
 | Beige / lavender | A natural / a sharp, not sounding |
 | White (lit) | Sounding on the selected target |
-| Magenta, labelled **T1**, **T2**… | Sounding on another target (the lowest one, if several) |
+| Magenta, tagged **[T1]**, **[T2]**… | Sounding on another target (the lowest one, if several) |
 | Yellow | The key is held down on your MIDI keyboard |
 | Light blue / red | Controls / stop and panic |
 
