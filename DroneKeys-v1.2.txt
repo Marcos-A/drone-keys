@@ -133,35 +133,43 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     Call @SettingsPad
   elseif dkCfg = 2
     Call @CCPad
-  if dkPad = 0
-    dkCCOn = NOT dkCCOn
-    FillArray dkPrevCC, 0, 10
-    dkLearn = -1
-  elseif dkPad = 1
-    if dkCCPage >= 2
-      dkCCPage = 0
-    else
-      dkCCPage = dkCCPage + 1
+  elseif dkCfg = 3
+    if dkPad = 15
+      dkCfg = 1
     endif
-    dkLearn = -1
-  elseif dkPad = 3
-    dkLearn = -1
-  elseif dkPad >= 4 and dkPad <= 7
-    dkSlotAct = dkPageAct[(dkCCPage * 4) + (dkPad - 4)]
-    if dkSlotAct >= 0
-      dkLearn = dkSlotAct
+  else
+    if dkPad < 12
+      dkNote = (dkOct + 1) * 12 + dkPad
+      if dkNote <= 127
+        dkWorkCh = dkTarget
+        dkWorkNote = dkNote
+        dkWorkVel = dkVel
+        if dkMode[dkTarget]
+          Call @ToggleNote
+        else
+          if dkTouchCh[dkPad] = -1
+            dkTouchCh[dkPad] = dkTarget
+            dkTouchNote[dkPad] = dkNote
+            dkOwner = 1
+            Call @StartOwner
+          endif
+        endif
+      endif
+    elseif dkPad = 12
+      if dkOct > -1
+        dkOct = dkOct - 1
+      endif
+    elseif dkPad = 13
+      if dkOct < 9
+        dkOct = dkOct + 1
+      endif
+    elseif dkPad = 14
+      Call @ToggleMode
+    elseif dkPad = 15
+      Call @TargetOff
     endif
-  elseif dkPad >= 8 and dkPad <= 11
-    dkClear = dkPageAct[(dkCCPage * 4) + (dkPad - 8)]
-    if dkClear >= 0
-      dkMap[dkClear] = -1
-      dkPrevCC[dkClear] = 0
-    endif
-    dkLearn = -1
-  elseif dkPad = 15
-    dkCfg = 1
-    dkLearn = -1
   endif
+  Call @Draw
 @End
 
 @OnPadUp
@@ -398,19 +406,28 @@ It follows notes, not octave-button presses; held notes remain unchanged.
 @CCPad
   if dkPad = 0
     dkCCOn = NOT dkCCOn
-    FillArray dkPrevCC, 0, 8
+    FillArray dkPrevCC, 0, 10
     dkLearn = -1
   elseif dkPad = 1
-    dkCCPage = 1 - dkCCPage
+    if dkCCPage >= 2
+      dkCCPage = 0
+    else
+      dkCCPage = dkCCPage + 1
+    endif
     dkLearn = -1
   elseif dkPad = 3
     dkLearn = -1
   elseif dkPad >= 4 and dkPad <= 7
-    dkLearn = (dkCCPage * 4) + (dkPad - 4)
+    dkSlotAct = dkPageAct[(dkCCPage * 4) + (dkPad - 4)]
+    if dkSlotAct >= 0
+      dkLearn = dkSlotAct
+    endif
   elseif dkPad >= 8 and dkPad <= 11
-    dkClear = (dkCCPage * 4) + (dkPad - 8)
-    dkMap[dkClear] = -1
-    dkPrevCC[dkClear] = 0
+    dkClear = dkPageAct[(dkCCPage * 4) + (dkPad - 8)]
+    if dkClear >= 0
+      dkMap[dkClear] = -1
+      dkPrevCC[dkClear] = 0
+    endif
     dkLearn = -1
   elseif dkPad = 15
     dkCfg = 1
