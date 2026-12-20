@@ -8,7 +8,7 @@ the last incoming Note On; -- means no new Note On was sent (e.g. latch off,
 duplicate, shared note, or HW IN OFF). It is historical, not a velocity setting.
 Knob header: HW ON/OFF and IN VEL/FIX VEL modes.
 T Oct = independent touchscreen octave; F Oct = follows incoming note octave.
-The knob shows the pads' range, e.g. T Oct: C2-B2.
+The knob shows the pads' range: Oct C2-B2 (Fol C2-B2 when following).
 White/purple: natural/sharp notes. Green: sounding. Yellow: hardware key down.
 Pad illumination still indicates sounding notes, not physical key state.
 SHIFT > HW MONITOR: read-only chromatic display of last hardware note octave,
@@ -753,7 +753,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   LabelPad dkKeyPad[12], {OCT -}
   LabelPad dkKeyPad[13], {OCT +}
   LabelPad dkKeyPad[15], {ALL OFF}
-  // The knob names the pads' range (C2-B2, F3-E4), not a bare octave number.
+  // The knob names the pads' range (Oct C2-B2, Fol F3-E4), short enough not to be cut off.
   dkRangeLo = ((dkOct + 1) * 12) + dkPadBase
   dkRangeHi = dkRangeLo + 11
   if dkRangeHi > 127
@@ -762,9 +762,9 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   dkRangeLoOct = (RoundDown (dkRangeLo / 12)) - 1
   dkRangeHiOct = (RoundDown (dkRangeHi / 12)) - 1
   if dkFollow
-    LabelKnob 0, {F Oct: }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
+    LabelKnob 0, {Fol }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
   else
-    LabelKnob 0, {T Oct: }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
+    LabelKnob 0, {Oct }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
   endif
   LabelKnob 1, {Fix V: }, dkVel
   LabelKnob 2, {Target: }, dkTarget+1
