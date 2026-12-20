@@ -1,7 +1,7 @@
 @Description
 DRONE KEYS v1.2 - Performance keyboard + hardware monitor
 
-MAIN: 12 chromatic pads; OCT - / +; HOLD or PLAY; ALL OFF (current target).
+MAIN: 12 chromatic pads, six a row; OCT - / +; HOLD or PLAY; ALL OFF (current target).
 Pad header: target, active count (target / all), last incoming pitch, IN/OUT velocity,
 PRESSED/RELEASED. OUT shows the actual Note On velocity emitted in response to
 the last incoming Note On; -- means no new Note On was sent (e.g. latch off,
@@ -19,9 +19,8 @@ Knobs: octave, fixed velocity, target MIDI channel, current target mode.
 Notes sounding on other targets show in colour 6 with their target (e.g. C3 T2).
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
-PADS C-B (12 pads in a row, the default) or PADS FM-1 (a piano from F like the
-FM-1's keys: naturals on the bottom row, sharps above; OCT -, OCT +, HOLD and
-ALL OFF fill the gaps and the last column).
+PADS FROM C (the default) or PADS FROM F (as the FM-1's keys start).
+Main pads: six notes a row, then OCT - / OCT + (top) and HOLD / ALL OFF (bottom).
 CC SETUP opens a separate MIDI Learn and monitoring page.
 CC IN can be enabled independently of hardware note input.
 Set input channel and number of targets with the settings knobs.
@@ -85,7 +84,7 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   endif
 
   if Unassigned dk16Init
-    // v1.2: the main page's pads, 0 C-B (as before), 1 the FM-1's layout.
+    // v1.2: the main page's first note, 0 C (the default), 1 F (the FM-1's lowest key).
     dkPadLay = 0
     dk16Init = YES
   endif
@@ -376,32 +375,23 @@ It follows notes, not octave-button presses; held notes remain unchanged.
 @End
 
 // The main page's pads: dkPadKey[pad] -> key (0-11 the notes from the first, 12-15
-// the controls), dkKeyPad[key] -> pad, dkPadBase the first note's semitone (C 0, F 5).
+// the controls), dkKeyPad[key] -> pad, dkPadBase the first note's semitone (C 0, F 5,
+// the FM-1's lowest key).
 @SetPadMap
+  // Six notes a row: top pads 0-5 the first six, 6 OCT -, 7 OCT +;
+  // bottom pads 8-13 the next six, 14 HOLD/PLAY, 15 ALL OFF.
+  for dkPm = 0 to 5
+    dkPadKey[dkPm] = dkPm
+    dkPadKey[dkPm + 8] = dkPm + 6
+  endfor
+  dkPadKey[6] = 12
+  dkPadKey[7] = 13
+  dkPadKey[14] = 14
+  dkPadKey[15] = 15
   if dkPadLay = 1
-    // FM-1: F G A B C D E on the bottom row, F# G# A# C# D# above their naturals.
     dkPadBase = 5
-    dkPadKey[0] = 1
-    dkPadKey[1] = 3
-    dkPadKey[2] = 5
-    dkPadKey[3] = 12
-    dkPadKey[4] = 8
-    dkPadKey[5] = 10
-    dkPadKey[6] = 13
-    dkPadKey[7] = 14
-    dkPadKey[8] = 0
-    dkPadKey[9] = 2
-    dkPadKey[10] = 4
-    dkPadKey[11] = 6
-    dkPadKey[12] = 7
-    dkPadKey[13] = 9
-    dkPadKey[14] = 11
-    dkPadKey[15] = 15
   else
     dkPadBase = 0
-    for dkPm = 0 to 15
-      dkPadKey[dkPm] = dkPm
-    endfor
   endif
   for dkPm = 0 to 15
     dkPk = dkPadKey[dkPm]
@@ -836,10 +826,10 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   ColorPad 7, 3
   ColorPad 8, 3
   if dkPadLay = 1
-    LabelPad 8, {PADS FM-1}
+    LabelPad 8, {PADS FROM F}
     LatchPad 8, YES
   else
-    LabelPad 8, {PADS C-B}
+    LabelPad 8, {PADS FROM C}
   endif
   ColorPad 12, 1
   LabelPad 12, {TARGET OFF}
