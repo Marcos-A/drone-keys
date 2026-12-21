@@ -6,7 +6,7 @@
 
 Designed around the [M-VAVE FM-1](#using-an-m-vave-fm-1), works with any MIDI keyboard
 
-[**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Install](#install) · [First sound](#your-first-sound) · [Main screen](#the-main-screen) · [Targets](#targets-several-synths-at-once) · [CC Learn](#control-it-from-knobs-and-buttons-cc-learn) · [FM-1](#using-an-m-vave-fm-1) · [Saving](#saving-your-setup) · [Problems](#troubleshooting) · [Changelog](CHANGELOG.md)
+[**Download v1.3**](https://github.com/Marcos-A/drone-keys/releases/download/v1.3.0/DroneKeys-v1.3.txt) · [Install](#install) · [First sound](#your-first-sound) · [Main screen](#the-main-screen) · [Targets](#targets-several-synths-at-once) · [CC Learn](#control-it-from-knobs-and-buttons-cc-learn) · [FM-1](#using-an-m-vave-fm-1) · [Saving](#saving-your-setup) · [Problems](#troubleshooting) · [Changelog](CHANGELOG.md)
 
 </div>
 
@@ -39,7 +39,7 @@ Built for drone, dark ambient and experimental music: slow soundscapes, industri
 
 ## Install
 
-1. **Copy the script.** Open [DroneKeys-v1.2.txt on GitHub](DroneKeys-v1.2.txt) and tap the **Copy raw file** button (two overlapping squares) above the code. This copies the whole script.
+1. **Copy the script.** Open [DroneKeys-v1.3.txt on GitHub](DroneKeys-v1.3.txt) and tap the **Copy raw file** button (two overlapping squares) above the code. This copies the whole script.
 2. **Open Mozaic inside AUM.** In AUM, tap **+** to add a **MIDI** channel, tap its empty slot and choose **Mozaic**.
 3. **Paste the script.** In Mozaic’s lower panel, open **CODE**, select everything already there, paste over it and tap **UPLOAD**. The log says **Script loaded.** and the pads appear.
 4. **Save it.** Tap **SAVE** at the top of Mozaic and name the preset **Drone Keys**. Next time, open it with **PRESETS**.
@@ -261,6 +261,7 @@ You don’t need to set things up again every time. Save once, and Drone Keys re
 | **No sound, but the header counts notes** | AUM’s output: in AUM’s settings, choose the speaker or interface you are listening to. |
 | **Every keyboard note plays twice** | The keyboard is connected to the synth as well as to Mozaic. Connect it to Mozaic only. |
 | **The keyboard does nothing** | **HW IN** is on; **In Ch** matches the keyboard’s channel; the keyboard reaches Mozaic in AUM (open **HW MONITOR** and play: the pads should light). Standalone Mozaic receives no MIDI. |
+| **Mozaic’s MIDI light stays dark, though the keyboard is connected to it** | AUM shows the keyboard playing in the routing matrix, but passes nothing on: its link to the keyboard went stale, for example after another MIDI device was plugged in. Quit AUM completely (swipe it away), unplug the keyboard and plug it back in, open the session, tap the keyboard → Mozaic connection off and on again, then save the session. If it still fails, test in a new, empty session, then restart the device. |
 | **A learned control does nothing** | CC SETUP’s bottom pads show it arriving, and **CC IN** is on. HOLD and PLAY do nothing on a target already in that mode. |
 | **A FM-1 knob action works once, then stops** | That knob is on **SMOOTH**. Set it to **BUTTON** in GLO → MIDI SETTINGS → KNOB CC MODE. |
 | **The FM-1’s keys don’t match the pads** | Choose **START F** in settings, or turn **Oct** to **F3–E4**. |
@@ -276,7 +277,7 @@ You don’t need to set things up again every time. Save once, and Drone Keys re
 
 ## Updating from an older version
 
-Open your saved Drone Keys preset, paste the new script into **CODE** over the old one, tap **UPLOAD** and **SAVE**. Your settings and learned controls stay; the actions new in 1.2 start unlearned. See the [changelog](CHANGELOG.md) for what changed.
+Open your saved Drone Keys preset, paste the new script into **CODE** over the old one, tap **UPLOAD** and **SAVE**. Your settings and learned controls stay; from 1.1, the actions new in 1.2 start unlearned. In 1.3 the knobs moved: **Oct** and **Target** on top, **HOLD / PLAY** and **Fix V** below. See the [changelog](CHANGELOG.md) for what changed.
 
 ## Testing and compatibility
 

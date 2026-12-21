@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - Knobs: **Oct** and **Target** on top, **HOLD/PLAY** and **Fix V** below. In settings, **In Ch** and **Tgts** on top, **Fix V** bottom right as on the main page.
 
