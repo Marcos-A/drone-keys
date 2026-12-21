@@ -286,6 +286,7 @@ Open your saved Drone Keys preset, paste the new script into **CODE** over the o
 | **iPad in AUM (1.1)** | Touch and keyboard together, HOLD and PLAY, drones over several octaves, independent and following octaves, a mode per target, switching targets with keys down, Note Off routing, release and panic; the hardware monitor, HW IN off, saving and reopening sessions, transport stop, incoming and fixed velocity. |
 | **Simulation (1.1)** | Randomized runs of 3,000 events plus targeted checks of note ownership, octaves, CC mappings and velocity reporting, outside Mozaic. |
 | **iPad in AUM with an FM-1 (1.2)** | START C and START F, the pad layout, the `Oct F3-E4` and `T1 HOLD` labels, other targets’ tags (`[T2,3,4+]`); all ten CC actions learned from the FM-1’s knobs. |
+| **iPad in AUM (1.3)** | The new knob layout on the main and settings pages: each knob sets the value on its own label. |
 | **Not yet tested** | Other hosts, iPhone, other keyboards and controllers. |
 
 ## Resources and contributions
