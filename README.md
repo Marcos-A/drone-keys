@@ -4,6 +4,8 @@
 
 **A MIDI keyboard that holds notes for you, for Mozaic on iPad and iPhone**
 
+Designed around the [M-VAVE FM-1](#using-an-m-vave-fm-1), works with any MIDI keyboard
+
 [**Download v1.2**](https://github.com/Marcos-A/drone-keys/releases/download/v1.2.0/DroneKeys-v1.2.txt) · [Install](#install) · [First sound](#your-first-sound) · [Main screen](#the-main-screen) · [Targets](#targets-several-synths-at-once) · [CC Learn](#control-it-from-knobs-and-buttons-cc-learn) · [FM-1](#using-an-m-vave-fm-1) · [Saving](#saving-your-setup) · [Problems](#troubleshooting) · [Changelog](CHANGELOG.md)
 
 </div>
