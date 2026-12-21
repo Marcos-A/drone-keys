@@ -16,7 +16,7 @@ last pitch, velocity, total physically down notes. Yellow/lit = down, magenta = 
 Monitor observes notes on configured input channel, even when HW IN is OFF.
 Actual physical switches, octave button presses and hardware parameters cannot be
 displayed unless the device transmits corresponding MIDI messages.
-Knobs: octave, fixed velocity, target MIDI channel, current target mode.
+Knobs: octave, target MIDI channel (top); current target mode, fixed velocity (bottom).
 Lit (white): sounding on the selected target. Magenta, tagged (C3 [T2,4]): sounding on other targets.
 SHIFT: settings page (tap SHIFT again, or BACK, to return).
 Settings: HW IN, hardware/fixed velocity, independent/follow octave, PANIC ALL,
@@ -527,9 +527,9 @@ It follows notes, not octave-button presses; held notes remain unchanged.
         FillArray dkPhysDown, 0, 128
         dkPhysCount = 0
       endif
-    elseif dkKnob = 1
+    elseif dkKnob = 3
       dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
-    elseif dkKnob = 2
+    elseif dkKnob = 1
       dkNewMax = Round (TranslateScale dkValue, 0, 127, 1, 16)
       if dkNewMax < dkMax
         for dkLimCh = dkNewMax to (dkMax - 1)
@@ -546,16 +546,16 @@ It follows notes, not octave-button presses; held notes remain unchanged.
     if dkKnob = 0
       dkOct = Round (TranslateScale dkValue, 0, 127, -1, 9)
     elseif dkKnob = 1
-      dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
-    elseif dkKnob = 2
       if dkMax > 1
         dkTarget = Round (TranslateScale dkValue, 0, 127, 0, (dkMax - 1))
       endif
-    elseif dkKnob = 3
+    elseif dkKnob = 2
       dkNewMode = dkValue >= 64
       if dkNewMode <> dkMode[dkTarget]
         Call @ToggleMode
       endif
+    elseif dkKnob = 3
+      dkVel = Round (TranslateScale dkValue, 0, 127, 1, 127)
     endif
   endif
   Call @Draw
@@ -787,25 +787,26 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   else
     LabelKnob 0, {Oct }, (NoteName dkRangeLo, NO), dkRangeLoOct, {-}, (NoteName dkRangeHi, NO), dkRangeHiOct
   endif
-  LabelKnob 1, {Fix V: }, dkVel
-  LabelKnob 2, {Target: }, dkTarget+1
+  // Knobs: Oct / Target on top, mode / Fix V below.
+  LabelKnob 1, {Target: }, dkTarget+1
+  LabelKnob 3, {Fix V: }, dkVel
   if dkMode[dkTarget]
     LabelPad dkKeyPad[14], {HOLD}
-    LabelKnob 3, {T}, dkTarget+1, { HOLD}
+    LabelKnob 2, {T}, dkTarget+1, { HOLD}
     LatchPad dkKeyPad[14], YES
-    SetKnobValue 3, 127
+    SetKnobValue 2, 127
   else
     LabelPad dkKeyPad[14], {PLAY}
-    LabelKnob 3, {T}, dkTarget+1, { PLAY}
+    LabelKnob 2, {T}, dkTarget+1, { PLAY}
     LatchPad dkKeyPad[14], NO
-    SetKnobValue 3, 0
+    SetKnobValue 2, 0
   endif
   SetKnobValue 0, (TranslateScale dkOct, -1, 9, 0, 127)
-  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
+  SetKnobValue 3, (TranslateScale dkVel, 1, 127, 0, 127)
   if dkMax > 1
-    SetKnobValue 2, (TranslateScale dkTarget, 0, (dkMax - 1), 0, 127)
+    SetKnobValue 1, (TranslateScale dkTarget, 0, (dkMax - 1), 0, 127)
   else
-    SetKnobValue 2, 0
+    SetKnobValue 1, 0
   endif
 @End
 
@@ -869,13 +870,14 @@ It follows notes, not octave-button presses; held notes remain unchanged.
   ColorPad 15, 3
   LabelPad 15, {BACK}
   LabelKnob 0, {In Ch: }, dkInputCh+1
-  LabelKnob 1, {Fix V: }, dkVel
-  LabelKnob 2, {Tgts: }, dkMax
-  LabelKnob 3, { }
+  // Fix V sits bottom right, as on the main page.
+  LabelKnob 1, {Tgts: }, dkMax
+  LabelKnob 2, { }
+  LabelKnob 3, {Fix V: }, dkVel
   SetKnobValue 0, (TranslateScale dkInputCh, 0, 15, 0, 127)
-  SetKnobValue 1, (TranslateScale dkVel, 1, 127, 0, 127)
-  SetKnobValue 2, (TranslateScale dkMax, 1, 16, 0, 127)
-  SetKnobValue 3, 0
+  SetKnobValue 1, (TranslateScale dkMax, 1, 16, 0, 127)
+  SetKnobValue 2, 0
+  SetKnobValue 3, (TranslateScale dkVel, 1, 127, 0, 127)
 @End
 
 @DrawCC

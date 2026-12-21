@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Knobs: **Oct** and **Target** on top, **HOLD/PLAY** and **Fix V** below. In settings, **In Ch** and **Tgts** on top, **Fix V** bottom right as on the main page.
+
 ## 1.2.0
 
 - Learn six more MIDI CC actions: HOLD and PLAY set the selected target’s mode, TGT + and TGT − step through the targets, OCT + and OCT − move the touch octave.

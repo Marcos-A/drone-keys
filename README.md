@@ -91,14 +91,14 @@ The pads start on C (the default) or on F, chosen in settings. START F suits key
 
 ### Knobs
 
-Drag a knob up or down to turn it.
+Drag a knob up or down to turn it. **Oct** and **Target** are on top, **HOLD / PLAY** and **Fix V** below.
 
 | Knob | What it shows and sets | Starts at |
 | --- | --- | --- |
 | **Oct** | The notes on the pads, for example `Oct C2-B2`. It reads `Fol` when the octave follows your keyboard. | C2–B2 |
-| **Fix V** | The velocity of the notes you tap | 100 |
 | **Target** | Which target (channel) new notes go to | 1 |
 | **HOLD / PLAY** | The target’s mode, with its number: `T1 HOLD` | T1 HOLD |
+| **Fix V** | The velocity of the notes you tap | 100 |
 
 ### Colours
 
@@ -138,8 +138,8 @@ Tap **SHIFT** to open them.
 | **HW MONITOR** | Opens the hardware monitor. |
 | **TARGET OFF / PANIC ALL** | Stop the selected target / stop every target. |
 | **In Ch** knob | The channel your MIDI keyboard sends on (1–16). |
-| **Fix V** knob | The fixed velocity (1–127). |
 | **Tgts** knob | How many targets you use (1–16). See [Targets](#targets-several-synths-at-once). |
+| **Fix V** knob | The fixed velocity (1–127), bottom right as on the main screen. |
 
 The **hardware monitor** shows the last note from your keyboard, its velocity and how many keys are down, even with **HW IN** off. Yellow pads are keys held down; magenta is the last key released.
 
